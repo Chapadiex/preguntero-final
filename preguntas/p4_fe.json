@@ -1,0 +1,2054 @@
+{
+  "titulo": "Preguntero de final — Programación IV · Front End",
+  "materia": "Programación IV · Front End",
+  "descripcion": "Preguntas de nivel intermedio con ejemplos para explicar, comparar y justificar de viva voz.",
+  "total": 39,
+  "preguntas": [
+    {
+      "id": 1,
+      "titulo": "La ruta de Angular y la petición a la API",
+      "tipo": "desarrollo",
+      "tema_principal": "Ruteo de una SPA",
+      "unidad_tema_principal": "Anexo: Repaso de Angular (apoyo de «Arquitectura y Despliegue»)",
+      "temas_cruzados": [
+        "Nginx",
+        "Proxy inverso",
+        "Docker Compose",
+        "Build de Angular"
+      ],
+      "pregunta": "En la pizzería, la aplicación Angular funciona al navegar desde el menú. Al abrir directamente el historial de pedidos, la página falla. El frontend y la API se publican a través del mismo Nginx.",
+      "consignas": [
+        "Explicá qué cambia en el recorrido cuando el usuario abre directamente la ruta del historial.",
+        "Compará cómo Nginx debería tratar una ruta de la SPA y una solicitud de la API.",
+        "Justificá la separación entre contenedores con un ejemplo de una petición de la pizzería."
+      ],
+      "criterios_minimos": [
+        "Router de la SPA",
+        "Archivos generados por el build",
+        "Fallback a `index.html`",
+        "Rutas de API reenviadas al backend",
+        "Nginx como entrada pública",
+        "Comunicación interna entre contenedores"
+      ],
+      "respuesta_modelo": "Al entrar directamente al historial, el navegador pide esa ruta a Nginx. Nginx entrega el `index.html` de Angular cuando se trata de una ruta de la SPA sin un archivo propio. Así el router puede abrir el historial. Cuando el usuario navega desde el menú, Angular ya está cargado y el router maneja el cambio de vista.\n\nEl contenedor de Nginx sirve los archivos del build y reenvía las solicitudes de la API al contenedor correspondiente. Docker Compose permite que los servicios se comuniquen dentro de su red mientras Nginx queda como punto de entrada. El backend procesa los pedidos y devuelve sus datos.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Single Page Application y funcionamiento del router",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "p. 4"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Build en dos etapas y configuración de Nginx como servidor web y proxy inverso",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 17-18"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Orquestación con Docker Compose",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 19"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titulo": "Pedidos y pagos en la misma pantalla",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Composición de respuestas",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Microservicios",
+        "Gateway",
+        "Observables HTTP",
+        "httpResource()"
+      ],
+      "pregunta": "La pantalla inicial de la pizzería reúne el historial de pedidos y los pagos pendientes. Los datos viven en microservicios distintos. El diagrama deja abierta la decisión sobre dónde darles la forma que necesita Angular.",
+      "consignas": [
+        "Explicá qué responsabilidad de diseño pondrías en la caja marcada con «?».",
+        "Compará esa decisión con combinar los datos desde Angular.",
+        "Justificá cómo mostrarías el estado de la consulta con un ejemplo de la pantalla."
+      ],
+      "criterios_minimos": [
+        "Gateway como punto de entrada",
+        "Ruteo según la solicitud",
+        "Composición y filtrado en el BFF",
+        "Una solicitud del cliente al BFF",
+        "Consultas a los servicios internos",
+        "Estado de carga y error"
+      ],
+      "respuesta_modelo": "El gateway recibe y enruta las solicitudes hacia los servicios correspondientes. Si Angular pide los dos conjuntos de datos por separado, la pantalla o su servicio tiene que combinarlos. Un BFF puede recibir una sola solicitud de Angular, consultar pedidos y pagos, y devolver la estructura que necesita la pantalla.\n\nUna consulta de `HttpClient` se ejecuta al suscribirse a su Observable. Para la lectura del resultado del BFF elegiría `httpResource()` si quiero que el componente trabaje con signals de carga, valor y error. El BFF concentra la composición y Angular conserva la decisión sobre qué mostrar durante la espera.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Arquitectura de microservicios, Nginx como gateway y Backend for Frontend",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 9-11"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Repaso de Observable frío de HttpClient",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Estados de los recursos y httpResource()",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 10-14"
+        }
+      ],
+      "diagrama": {
+        "nodos": [
+          {
+            "id": "angular",
+            "label": "Angular",
+            "col": 0,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "gateway",
+            "label": "Gateway",
+            "col": 1,
+            "row": 0,
+            "tipo": "infraestructura",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "composicion",
+            "label": "BFF",
+            "col": 2,
+            "row": 0,
+            "tipo": "decision",
+            "oculto": true,
+            "error": false
+          },
+          {
+            "id": "pedidos",
+            "label": "Pedidos",
+            "col": 1,
+            "row": 1,
+            "tipo": "backend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "pagos",
+            "label": "Pagos",
+            "col": 2,
+            "row": 1,
+            "tipo": "backend",
+            "oculto": false,
+            "error": false
+          }
+        ],
+        "aristas": [
+          {
+            "de": "angular",
+            "a": "gateway",
+            "label": "API",
+            "error": false
+          },
+          {
+            "de": "gateway",
+            "a": "composicion",
+            "label": "Ruta",
+            "error": false
+          },
+          {
+            "de": "composicion",
+            "a": "pedidos",
+            "label": "",
+            "error": false
+          },
+          {
+            "de": "composicion",
+            "a": "pagos",
+            "label": "",
+            "error": false
+          }
+        ],
+        "errores": []
+      }
+    },
+    {
+      "id": 3,
+      "titulo": "Una imagen para dos entornos",
+      "tipo": "desarrollo",
+      "tema_principal": "Inyección de configuración por entorno",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado (apoyo de «Arquitectura y Despliegue»)",
+      "temas_cruzados": [
+        "Build de Angular",
+        "Configuración de Nginx",
+        "Infraestructura inmutable",
+        "CI/CD"
+      ],
+      "pregunta": "El portal se publica primero en un entorno de pruebas y después en producción. El equipo quiere reutilizar la imagen del frontend y mantener la dirección de la API fuera de los servicios de Angular.",
+      "consignas": [
+        "Explicá qué parte de Angular queda fijada al construir la imagen.",
+        "Compará fijar el destino de la API durante el build con resolverlo al arrancar Nginx.",
+        "Justificá cómo entregarías la configuración a los servicios de Angular con un ejemplo del cambio de entorno."
+      ],
+      "criterios_minimos": [
+        "Build con archivos estáticos",
+        "Configuración dinámica al arrancar",
+        "Misma imagen entre entornos",
+        "`InjectionToken` para configuración",
+        "`useValue` para el valor provisto",
+        "`useFactory` para una URL derivada",
+        "CI/CD promueve el artefacto"
+      ],
+      "respuesta_modelo": "El build fija los archivos de Angular que se copiarán a la imagen de Nginx. Si la dirección de la API queda incorporada en esos archivos, cambiarla implica construir otra imagen. Una plantilla de Nginx completada al arrancar permite conservar la imagen y dirigir la misma ruta pública a destinos internos distintos. CI/CD puede publicar y promover esa imagen entre entornos.\n\nEn Angular, un `InjectionToken` identifica la configuración que consumen los servicios. `useValue` puede entregar la configuración institucional y `useFactory` derivar de ella la URL de la API. Así cada servicio depende de la configuración que recibe y el proxy resuelve qué backend atiende en cada entorno.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "El contenedor de frontend y la configuración dinámica al arrancar",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 17-20"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Infraestructura e inmutabilidad y pipelines de integración y despliegue continuo",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 29"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "InjectionToken, useValue, useFactory y configuración inyectada en el portal",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 15-17"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titulo": "Un cambio de API durante el despliegue",
+      "tipo": "desarrollo",
+      "tema_principal": "Compatibilidad de la API durante el despliegue",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Rolling Update",
+        "Blue-Green",
+        "Canary",
+        "Monitoreo y rollback"
+      ],
+      "pregunta": "La pizzería quiere publicar una nueva versión de pedidos que cambia la respuesta que consume Angular. Durante la transición pueden convivir versiones y el equipo quiere limitar a qué usuarios llega el cambio inicial.",
+      "consignas": [
+        "Explicá por qué la convivencia de versiones importa para la lectura de la respuesta en Angular.",
+        "Compará la transición de tráfico en Rolling Update y Blue-Green.",
+        "Justificá cuándo ampliarías o revertirías un Canary con un ejemplo de lo que observarías en pedidos."
+      ],
+      "criterios_minimos": [
+        "Contrato consumido por Angular",
+        "Instancias viejas y nuevas durante Rolling Update",
+        "Entornos activo y candidato en Blue-Green",
+        "Exposición gradual en Canary",
+        "Errores y tiempos de respuesta",
+        "Reversión al tráfico estable"
+      ],
+      "respuesta_modelo": "Si Angular espera un formato de respuesta concreto, debe poder trabajar con las versiones de API que le pueden contestar durante la transición. Rolling Update reemplaza instancias por etapas y las versiones pueden atender solicitudes al mismo tiempo. Blue-Green prepara otro entorno y cambia el tráfico cuando está listo, a cambio de mantener dos entornos.\n\nPara limitar la exposición inicial usaría Canary, enviando una parte del tráfico a la versión nueva. Compararía los errores y los tiempos de respuesta con la versión estable antes de ampliar la exposición. Si la nueva versión se degrada, retiraría ese tráfico. Mantendría la compatibilidad de la respuesta como condición del cambio.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Blue-Green y Canary Deployment",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 22-23"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Rolling Update y convivencia de versiones",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 24-26"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Monitoreo y rollback automático",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 31"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titulo": "Probar y activar un medio de pago",
+      "tipo": "desarrollo",
+      "tema_principal": "Activación de funcionalidades con Feature Flags",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Canary",
+        "A/B Testing",
+        "Shadow Deployment",
+        "Efectos de escritura"
+      ],
+      "pregunta": "La pizzería incorpora un medio de pago. El equipo quiere evaluar el comportamiento técnico, comparar el uso de la pantalla de pedidos y decidir por separado a quién le muestra la funcionalidad.",
+      "consignas": [
+        "Compará qué evidencia aportarían Canary y A/B Testing para esta funcionalidad.",
+        "Explicá qué cuidado exige aplicar Shadow Deployment a una operación de pago.",
+        "Justificá el uso de una Feature Flag con un ejemplo de activación del medio de pago."
+      ],
+      "criterios_minimos": [
+        "Canary para estabilidad técnica",
+        "A/B Testing para comportamiento del usuario",
+        "Tráfico duplicado en Shadow",
+        "Respuesta de la variante Shadow descartada",
+        "Aislamiento de efectos de escritura",
+        "Activación separada del despliegue"
+      ],
+      "respuesta_modelo": "Canary expone una versión a una parte del tráfico para evaluar errores y tiempos de respuesta. A/B Testing compara cómo se comportan los usuarios frente a variantes de la pantalla, por ejemplo si completan el pedido. Ambas técnicas trabajan con tráfico real y la elección depende de la evidencia que se quiera obtener.\n\nShadow Deployment copia solicitudes hacia la variante y deja la respuesta visible a cargo de la versión principal. Una solicitud de pago puede producir efectos aunque se descarte su respuesta, por lo que hay que aislar esos efectos. Una Feature Flag permite publicar el código y decidir después a qué usuarios activarles el medio de pago.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Canary Deployment",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 23"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "A/B Testing y Shadow Deployment",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 27"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Feature Flags y ejemplo del medio de pago",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 28"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "titulo": "Eventos y estado de una comisión",
+      "tipo": "desarrollo",
+      "tema_principal": "Estado compartido de una comisión",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno (apoyo de «Anexo: Repaso de Angular»)",
+      "temas_cruzados": [
+        "Observables HTTP",
+        "Subject",
+        "BehaviorSubject",
+        "Alcance de inyección"
+      ],
+      "pregunta": "En el portal académico, varias partes de la interfaz se enteran de una inscripción. Un panel que se abre más tarde también necesita conocer el estado vigente de la comisión.",
+      "consignas": [
+        "Explicá qué efecto tendría que cada componente se suscribiera por separado al mismo Observable de HTTP.",
+        "Compará `Subject` y `BehaviorSubject` para comunicar el evento y el estado.",
+        "Justificá el alcance del servicio con un ejemplo de dos componentes que deban compartirlo."
+      ],
+      "criterios_minimos": [
+        "Ejecución HTTP por suscripción",
+        "Emisión compartida",
+        "Evento para suscriptores presentes",
+        "Último valor para el suscriptor tardío",
+        "Valor inicial de `BehaviorSubject`",
+        "Servicio con instancia compartida",
+        "Emisión controlada desde el servicio"
+      ],
+      "respuesta_modelo": "Cada suscripción a un Observable frío de `HttpClient` inicia su propia consulta. Para distribuir un alta o una baja de inscripción, un `Subject` emite el evento a los componentes que escuchan en ese momento. Para el estado de la comisión usaría un `BehaviorSubject` con un valor inicial, de modo que el panel que llega tarde reciba el valor vigente.\n\nUbicaría las emisiones en un servicio compartido que exponga la parte observable. El alcance del proveedor importa. Si todos consumen el servicio de la raíz, comparten la misma instancia. Si cada vista registra su propio proveedor, sus estados quedan aislados y pueden mostrar valores distintos.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Scopes de inyección y servicios compartidos",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 9 y 20"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Observable frío y Subject",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 3-5"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "BehaviorSubject y servicio de comisiones con Subjects",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 6-8"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "titulo": "Créditos y comisión en una vista reactiva",
+      "tipo": "desarrollo",
+      "tema_principal": "Detección de cambios en una vista reactiva",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "Signals",
+        "computed()",
+        "linkedSignal()",
+        "effect()"
+      ],
+      "pregunta": "La pantalla de inscripciones muestra materias, carga crediticia y comisión seleccionada. Al modificar las materias sobre el mismo arreglo, la vista queda desactualizada. Cuando cambia la materia, también cambian las opciones de comisión.",
+      "consignas": [
+        "Explicá por qué modificar el mismo arreglo puede dejar desactualizada una vista zoneless con OnPush.",
+        "Compará `computed()` y `linkedSignal()` para los valores que muestra esta pantalla.",
+        "Justificá un uso de `effect()` con un ejemplo del flujo de inscripciones."
+      ],
+      "criterios_minimos": [
+        "Cambio de referencia de la signal",
+        "Notificación a la vista que la lee",
+        "Créditos como derivación",
+        "Selección de comisión editable",
+        "Restablecimiento al cambiar la fuente",
+        "Efecto externo como persistencia local",
+        "Limpieza de trabajo pendiente"
+      ],
+      "respuesta_modelo": "Al modificar el mismo arreglo, puede mantenerse la referencia y faltar la notificación que Angular necesita para refrescar la vista. Actualizaría la lista con una referencia nueva. Usaría `computed()` para la carga crediticia, que se deriva de las materias. Para la comisión elegiría `linkedSignal()`, porque depende de la materia y admite que el estudiante modifique la selección.\n\nUsaría `effect()` para reflejar cambios de la lista en almacenamiento local. El cálculo de créditos queda expresado como derivación. Si el efecto inicia trabajo que puede seguir activo, usaría su limpieza para cancelarlo antes de repetirlo o al destruirlo.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "signal, computed, effect y linkedSignal",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 10-12"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Componente de inscripciones con Signals",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "p. 13"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "OnPush y migración a zoneless",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "p. 17"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "titulo": "La búsqueda y la respuesta vigente",
+      "tipo": "desarrollo",
+      "tema_principal": "Interoperabilidad de RxJS y Signals",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "toObservable()",
+        "toSignal()",
+        "Operadores de RxJS",
+        "httpResource()"
+      ],
+      "pregunta": "En el buscador de materias, el estudiante cambia el texto antes de que llegue la respuesta anterior. La lista visible debe corresponder a la búsqueda vigente.",
+      "consignas": [
+        "Explicá cómo convertirías el texto de búsqueda en un flujo que RxJS pueda procesar.",
+        "Compará cómo coordinan una solicitud anterior `switchMap` y `httpResource()`.",
+        "Justificá cómo expondrías el resultado de RxJS con un ejemplo de lo que vería el usuario."
+      ],
+      "criterios_minimos": [
+        "`toObservable()` para salir de la signal",
+        "Cambios agrupados al estabilizarse",
+        "Pausa con `debounceTime`",
+        "Reemplazo de suscripción con `switchMap`",
+        "Solicitud anterior cancelada al variar la URL",
+        "Lectura de resultados con `toSignal()`",
+        "Estado inicial antes de la primera emisión"
+      ],
+      "respuesta_modelo": "Convertiría el texto con `toObservable()` para trabajarlo con RxJS. Al estabilizarse la signal, el flujo refleja su último valor. `debounceTime` espera una pausa antes de consultar y `switchMap` se desuscribe de la búsqueda anterior al llegar un término nuevo. `httpResource()` ofrece una lectura reactiva directa y cancela la solicitud pendiente cuando cambia la URL. RxJS permite expresar explícitamente la espera antes de cada consulta.\n\nSi uso el flujo de RxJS, lo convierto una vez con `toSignal()` para que el template lea el último resultado. Defino un valor inicial que represente la espera hasta la primera emisión. Así la pantalla queda vinculada a la búsqueda vigente y la suscripción de la conversión tiene un ciclo de vida definido.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Interoperabilidad entre RxJS y Signals, toSignal() y toObservable()",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 13-15"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "httpResource() y cancelación al cambiar la URL",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 13-14"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "titulo": "Créditos, cupo y confirmación de inscripción",
+      "tipo": "desarrollo",
+      "tema_principal": "Validación y envío con Signal Forms",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "validateTree()",
+        "validateHttp()",
+        "Estado de envío",
+        "HttpClient"
+      ],
+      "pregunta": "En el formulario de inscripción, las materias elegidas tienen un límite de créditos y la comisión seleccionada requiere verificar cupo. El estudiante quiere confirmar mientras la verificación de cupo sigue pendiente.",
+      "consignas": [
+        "Explicá cómo distribuirías la validación de créditos y de cupo en Signal Forms.",
+        "Compará el estado pendiente con el estado inválido al decidir si habilitarías el envío.",
+        "Justificá el mecanismo de envío con un ejemplo de confirmación de inscripción."
+      ],
+      "criterios_minimos": [
+        "Regla de conjunto con `validateTree()`",
+        "Consulta de cupo con `validateHttp()`",
+        "`pending()` durante la espera",
+        "`valid()` falso durante la espera",
+        "`invalid()` falso si todavía no hay errores",
+        "`submitting()` durante el envío",
+        "Mutación explícita con `HttpClient`"
+      ],
+      "respuesta_modelo": "El límite de créditos es una regla de conjunto y se puede expresar con `validateTree()`. El cupo depende de la API y se consulta con `validateHttp()`. Durante la espera, `pending()` indica que la validación sigue en curso. Si todavía no hay errores, `invalid()` es falso y `valid()` también es falso. Para esperar la confirmación de cupo, usaría la validez para habilitar el botón.\n\nEl envío es una acción explícita. Desde `submit()` llamaría a `HttpClient` para registrar la inscripción y usaría `submitting()` para mostrar la espera y evitar otro envío mientras está en curso. Mostraría la confirmación o el error que devuelve el backend.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "validateTree(), validateHttp() y estado de cada campo",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 5-7"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El envío con submit()",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 8"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "httpResource() y HttpClient para mutaciones",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 13-14"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "titulo": "La sesión y el historial diferido",
+      "tipo": "diagrama-error",
+      "tema_principal": "Acceso al historial académico",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "Guards funcionales",
+        "Interceptores HTTP",
+        "@defer",
+        "httpResource()"
+      ],
+      "pregunta": "En el portal académico, el historial se consulta cuando aparece el panel diferido. El estudiante entra con sesión activa, pero esta vence antes de que el panel aparezca. El diagrama muestra el recorrido propuesto.",
+      "consignas": [
+        "Explicá por qué el recorrido de acceso del diagrama falla cuando vence la sesión.",
+        "Compará las responsabilidades del guard y del interceptor al revisar ese recorrido.",
+        "Justificá cuándo empezarías la consulta con un ejemplo de navegación por el portal."
+      ],
+      "criterios_minimos": [
+        "Guard antes de activar la ruta",
+        "Redirección mediante `UrlTree`",
+        "Token en la solicitud HTTP",
+        "Interceptor trata el 401",
+        "Error disponible para el servicio",
+        "Panel diferido al entrar en pantalla",
+        "Autorización en cada solicitud del backend"
+      ],
+      "respuesta_modelo": "Al entrar sin sesión, el guard puede devolver un `UrlTree` para redirigir al inicio de sesión. Si la ruta ya está activa y la sesión vence, el backend controla el acceso al historial cuando recibe la solicitud. El interceptor adjunta el token y, ante el 401, trata la sesión vencida y propaga el fallo para que el servicio pueda manejarlo.\n\nDiferiría el panel hasta que entre en pantalla, porque el historial se usa desde ese bloque. Si la lectura con `httpResource()` se inicia cuando el panel se monta, la petición empieza en ese momento. Así la ruta y la solicitud conservan sus responsabilidades y la API verifica el acceso al dato.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Interceptores HTTP funcionales, clonación y tratamiento del 401",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 18-20"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "@defer y guards funcionales",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 21-23"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El portal completo y consulta diferida del historial",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 24"
+        }
+      ],
+      "diagrama": {
+        "nodos": [
+          {
+            "id": "ruta",
+            "label": "Ruta Angular",
+            "col": 0,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "guard",
+            "label": "Guard",
+            "col": 1,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "panel",
+            "label": "Panel @defer",
+            "col": 2,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "api",
+            "label": "API historial",
+            "col": 0,
+            "row": 1,
+            "tipo": "backend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "interceptor",
+            "label": "Interceptor",
+            "col": 2,
+            "row": 1,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          }
+        ],
+        "aristas": [
+          {
+            "de": "ruta",
+            "a": "guard",
+            "label": "Ruta",
+            "error": false
+          },
+          {
+            "de": "guard",
+            "a": "panel",
+            "label": "Activa",
+            "error": false
+          },
+          {
+            "de": "panel",
+            "a": "interceptor",
+            "label": "HTTP",
+            "error": false
+          },
+          {
+            "de": "interceptor",
+            "a": "api",
+            "label": "Token",
+            "error": false
+          },
+          {
+            "de": "guard",
+            "a": "api",
+            "label": "Autoriza",
+            "error": true
+          },
+          {
+            "de": "api",
+            "a": "panel",
+            "label": "401",
+            "error": true
+          }
+        ],
+        "errores": [
+          "La API debe autorizar cada solicitud al historial. El guard decide si se activa la ruta.",
+          "El 401 vuelve por la cadena HTTP. El interceptor lo trata y deja disponible el error para quien inició la consulta."
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "titulo": "El menú y el backend bajo carga",
+      "tipo": "desarrollo",
+      "tema_principal": "Escalado en la arquitectura cliente-servidor",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Nginx como servidor web",
+        "Arquitectura basada en eventos",
+        "Proxy inverso",
+        "Lógica de negocio"
+      ],
+      "pregunta": "En la pizzería, el servidor de aplicación entrega el menú y también guarda pedidos. A medida que llegan más visitantes, el equipo decide ubicar Nginx entre el navegador y ese servidor.",
+      "consignas": [
+        "Explicá por qué entregar el menú y procesar pedidos en el mismo servidor puede aumentar la demora.",
+        "Compará qué trabajo le asignarías a Nginx para el menú y para una solicitud de pedido.",
+        "Justificá la separación de responsabilidades con un ejemplo de varias conexiones al mismo tiempo."
+      ],
+      "criterios_minimos": [
+        "Cliente y servidor de aplicación",
+        "Contenido estático",
+        "Lógica que procesa el pedido",
+        "Nginx como servidor web",
+        "Nginx como proxy inverso",
+        "Concurrencia basada en eventos"
+      ],
+      "respuesta_modelo": "Entregar archivos y procesar pedidos consume recursos del servidor. Con Nginx, el navegador puede recibir el menú como contenido estático y enviar las operaciones de pedidos al mismo punto de entrada. Nginx resuelve los archivos por sí mismo y reenvía las solicitudes de negocio al backend.\n\nEl backend calcula y registra el pedido. Nginx maneja conexiones con una arquitectura basada en eventos. Si muchos visitantes abren el menú a la vez, Nginx puede servir esos archivos y dejar al servidor de aplicación disponible para ejecutar la lógica de los pedidos que sí requieren su intervención.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Arquitectura cliente-servidor y el problema de escalar",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Nginx como servidor web y arquitectura basada en eventos",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 4-5"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Nginx como reverse proxy y pedidos de la pizzería",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 6-8"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "titulo": "Dos intermediarios para una solicitud",
+      "tipo": "desarrollo",
+      "tema_principal": "Proxy directo y proxy inverso",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Arquitectura cliente-servidor",
+        "Nginx",
+        "Control de tráfico",
+        "Rutas de API"
+      ],
+      "pregunta": "Una persona accede al sitio de la pizzería desde una red que administra las conexiones salientes. El sitio tiene una dirección pública y encamina sus peticiones a servidores internos.",
+      "consignas": [
+        "Explicá qué representa el intermediario de la red desde la que navega la persona.",
+        "Compará qué controla ese intermediario con lo que controla Nginx al recibir la solicitud.",
+        "Justificá la ubicación del proxy inverso con un ejemplo de pedido en la pizzería."
+      ],
+      "criterios_minimos": [
+        "Proxy directo del lado del cliente",
+        "Control de conexiones salientes",
+        "Proxy inverso del lado del servidor",
+        "Entrada pública de Nginx",
+        "Reenvío por ruta",
+        "Backend responsable del pedido"
+      ],
+      "respuesta_modelo": "El proxy directo actúa en nombre de los navegadores de la red. Puede aplicar reglas al tráfico que sale hacia internet. El proxy inverso queda frente a los servidores del sitio. Para el usuario, la dirección pública pertenece a ese punto de entrada, mientras la selección de un destino interno queda a cargo del sistema.\n\nEn un pedido, el navegador usa la dirección pública y el proxy de su red puede intermediar en la salida. Cuando Nginx recibe la solicitud, identifica la ruta de pedidos y la reenvía al backend que ejecuta la operación. Los dos proxies intervienen sobre el mismo intercambio desde lados distintos.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Arquitectura cliente-servidor",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Proxy directo, definición de proxy inverso y Nginx como reverse proxy",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 6-8"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "titulo": "Repartir las solicitudes de pedidos",
+      "tipo": "desarrollo",
+      "tema_principal": "Estrategias de balanceo según la carga",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Round Robin",
+        "Weighted Round Robin",
+        "Least Connections",
+        "Grupos de instancias en Nginx"
+      ],
+      "pregunta": "El servicio de pedidos de la pizzería se replica. Algunas instancias tienen más capacidad que otras y ciertas solicitudes tardan más que el resto.",
+      "consignas": [
+        "Explicá por qué Nginx necesita tratar a las instancias como un grupo.",
+        "Compará cuándo tiene sentido repartir por turno, por peso o por conexiones activas.",
+        "Justificá una política de reparto con un ejemplo de solicitudes de diferente duración."
+      ],
+      "criterios_minimos": [
+        "Grupo de instancias del mismo servicio",
+        "Round Robin por turno",
+        "Peso según capacidad",
+        "Least Connections según actividad",
+        "Duración variable de solicitudes",
+        "Elección ligada al tipo de carga"
+      ],
+      "respuesta_modelo": "Nginx puede reenviar la ruta de pedidos a un grupo de instancias del mismo servicio. Round Robin reparte turnos y es razonable cuando las instancias y las solicitudes son similares. Weighted Round Robin favorece proporcionalmente a las instancias con mayor peso cuando tienen capacidades distintas.\n\nLeast Connections considera qué instancias tienen menos conexiones activas en ese momento. Si algunos pedidos ocupan una conexión durante más tiempo, repartir por turno puede dejar una instancia con varias solicitudes todavía abiertas. En ese ejemplo elegiría por actividad. Si domina la diferencia de capacidad y el trabajo es parejo, los pesos representan mejor esa diferencia.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Load balancing con Nginx, upstream y tabla de algoritmos",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 12-15"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "titulo": "Sesión y fallos entre instancias",
+      "tipo": "desarrollo",
+      "tema_principal": "Afinidad de sesión en el balanceo",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "IP Hash",
+        "Round Robin",
+        "Microservicios",
+        "Verificación de salud"
+      ],
+      "pregunta": "Nginx distribuye las solicitudes de pedidos entre varias instancias. El ejemplo considera estado temporal asociado a la sesión y una instancia que a veces responde con errores de aplicación.",
+      "consignas": [
+        "Explicá por qué el estado de sesión influye en el reparto de una solicitud.",
+        "Compará IP Hash y Round Robin para conservar el acceso a ese estado.",
+        "Justificá la verificación de salud que elegirías con un ejemplo de una instancia que responde con errores."
+      ],
+      "criterios_minimos": [
+        "Elección del servicio antes de elegir instancia",
+        "Estado temporal de sesión",
+        "Afinidad por IP",
+        "Reparto por turno",
+        "Fallo de conexión",
+        "Verificación activa de salud"
+      ],
+      "respuesta_modelo": "El gateway dirige la ruta al servicio de pedidos y el balanceador elige una instancia de ese servicio. Si cada instancia guarda un estado temporal de sesión, IP Hash favorece que las solicitudes de un cliente vuelvan a la misma instancia. Round Robin reparte por turnos y, con estado aislado, puede enviar la siguiente solicitud a una instancia que carece de ese contexto.\n\nUna verificación basada en fallos de conexión permite detectar una instancia que deja de responder. En el ejemplo, la instancia sigue contestando pero devuelve errores. Una verificación activa permite comprobar su salud con más precisión. La elección de afinidad y la elección de salud resuelven problemas distintos del mismo recorrido.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Nginx como gateway",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 9"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "IP Hash, Round Robin y verificaciones de salud en Nginx",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 12-15"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "titulo": "La API arranca después del contenedor",
+      "tipo": "diagrama-error",
+      "tema_principal": "Disponibilidad inicial con Docker Compose",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Red de contenedores",
+        "Puertos publicados",
+        "Build de Angular",
+        "Nginx como proxy inverso"
+      ],
+      "pregunta": "La pizzería quiere publicar el frontend mediante Nginx como única entrada pública. La API de pedidos tarda en quedar lista para recibir tráfico. El diagrama muestra un recorrido propuesto para el arranque y el acceso al sitio.",
+      "consignas": [
+        "Explicá qué parte del acceso público del diagrama contradice el diseño elegido.",
+        "Compará esperar el inicio del contenedor con esperar la disponibilidad de la API.",
+        "Justificá el recorrido correcto con un ejemplo de un pedido al abrirse el sitio."
+      ],
+      "criterios_minimos": [
+        "Build de Angular servido por Nginx",
+        "Única entrada pública",
+        "API accesible en red interna",
+        "Publicación de puertos",
+        "Inicio del contenedor",
+        "Disponibilidad mediante healthcheck",
+        "Reenvío de pedidos al backend"
+      ],
+      "respuesta_modelo": "El navegador puede recibir los archivos compilados de Angular desde Nginx y enviarle las solicitudes de pedidos. La API opera dentro de la red de Docker Compose. Si se publica también su puerto al exterior, existe un acceso fuera del punto de entrada elegido. El recorrido del pedido debería pasar por Nginx y continuar por la red interna.\n\nEl orden de inicio indica que el contenedor arrancó. La posibilidad de atender peticiones depende del estado de la aplicación. Una condición de salud permite esperar que la API esté disponible. Por ejemplo, el primer pedido debería poder reenviarse a una API que ya responde, aunque sus archivos de frontend puedan estar disponibles antes.",
+      "diagrama": {
+        "nodos": [
+          {
+            "id": "navegador",
+            "label": "Navegador",
+            "col": 0,
+            "row": 1,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "nginx",
+            "label": "Nginx",
+            "col": 1,
+            "row": 0,
+            "tipo": "infraestructura",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "build",
+            "label": "Build Angular",
+            "col": 0,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "api",
+            "label": "API pedidos",
+            "col": 2,
+            "row": 1,
+            "tipo": "backend",
+            "oculto": false,
+            "error": false
+          }
+        ],
+        "aristas": [
+          {
+            "de": "navegador",
+            "a": "nginx",
+            "label": "Web",
+            "error": false
+          },
+          {
+            "de": "build",
+            "a": "nginx",
+            "label": "Archivos",
+            "error": false
+          },
+          {
+            "de": "nginx",
+            "a": "api",
+            "label": "Al iniciar",
+            "error": true
+          },
+          {
+            "de": "navegador",
+            "a": "api",
+            "label": "Puerto",
+            "error": true
+          }
+        ],
+        "errores": [
+          "Publicar un acceso directo a la API contradice la entrada pública única. Nginx debe reenviar por la red interna.",
+          "El inicio del contenedor y la disponibilidad de la API son estados distintos. Debe verificarse la salud antes de depender de su respuesta."
+        ]
+      },
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Estructura del proyecto y build en dos etapas",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 16-17"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Nginx como servidor web y proxy inverso y orquestación con Docker Compose",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 18-19"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "titulo": "Configuración de entorno y secretos",
+      "tipo": "desarrollo",
+      "tema_principal": "Configuración al arrancar una imagen inmutable",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Build de Angular",
+        "Plantilla de Nginx",
+        "CI/CD",
+        "Gestión de secretos"
+      ],
+      "pregunta": "El frontend de la pizzería pasa del entorno de pruebas a producción. Cambian el destino interno del backend y las credenciales que usa el servidor de aplicación.",
+      "consignas": [
+        "Explicá qué parte de la configuración puede resolverse al arrancar el contenedor de Nginx.",
+        "Compará el alcance de una URL pública del frontend y una credencial del servidor.",
+        "Justificá con un ejemplo qué artefacto promoverías entre entornos."
+      ],
+      "criterios_minimos": [
+        "Imagen reutilizable",
+        "Archivos estáticos incluidos en el build",
+        "Plantilla de Nginx por entorno",
+        "Destino interno resuelto al arrancar",
+        "Credenciales fuera del código fuente",
+        "Secretos entregados en ejecución",
+        "Artefacto identificado por el pipeline"
+      ],
+      "respuesta_modelo": "El build de Angular fija los archivos del frontend. Nginx puede cargar al arrancar una configuración generada con una plantilla y valores del entorno. Así, el destino interno de la API puede cambiar entre ambientes mientras el navegador usa la misma ruta pública y CI/CD promueve la misma imagen.\n\nLos secretos del servidor se entregan en ejecución y se mantienen separados del código y de los archivos públicos que abre el navegador. Por ejemplo, promovería el frontend ya compilado de la pizzería, resolvería el destino de pedidos en Nginx y entregaría las credenciales al proceso del backend en su entorno.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Configuración dinámica al arrancar el contenedor",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 20"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Infraestructura e inmutabilidad y pipelines de integración y despliegue continuo",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 29"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Secretos y configuración",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 31"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Guard funcional y alcance del código del navegador",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 22-23"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "titulo": "Verificar y revertir una versión",
+      "tipo": "desarrollo",
+      "tema_principal": "Ciclo de despliegue y observación de una versión",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+      "temas_cruzados": [
+        "Integración y despliegue continuo",
+        "Infraestructura inmutable",
+        "Canary",
+        "Rollback"
+      ],
+      "pregunta": "La pizzería publica una nueva versión de pedidos por etapas. La imagen se genera desde el repositorio y el equipo observa cómo se comporta la nueva versión después de recibir tráfico.",
+      "consignas": [
+        "Explicá cómo se relacionan las pruebas del pipeline con la imagen que llega a producción.",
+        "Compará qué evidencia aportan las pruebas previas y las métricas posteriores a la publicación.",
+        "Justificá con un ejemplo en qué condición mantendrías o revertirías esa versión."
+      ],
+      "criterios_minimos": [
+        "Build y pruebas en CI/CD",
+        "Imagen versionada",
+        "Reemplazo del artefacto",
+        "Exposición gradual",
+        "Métricas por versión",
+        "Alertas por degradación",
+        "Retorno a versión estable"
+      ],
+      "respuesta_modelo": "CI/CD puede compilar, probar y publicar una imagen a partir de un cambio del repositorio. Las pruebas aportan evidencia antes de exponer la versión. La imagen identificable permite saber qué se publicó y reemplazar el artefacto en el despliegue en vez de modificar los servidores a mano.\n\nDespués de recibir tráfico, la versión candidata aporta métricas reales, como errores o tiempos de respuesta. Si los pedidos de esa versión muestran una degradación frente a la estable, puede retirarse su tráfico y revertirse el cambio. Si los indicadores se mantienen dentro de lo esperado, hay fundamento para ampliar la exposición.",
+      "fuentes": [
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Qué es el despliegue y su lugar en el ciclo de vida",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "pp. 21-22"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Canary Deployment",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 23"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Infraestructura e inmutabilidad y pipelines",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 29"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "Monitoreo y rollback automático",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 31"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "titulo": "Quién conduce la navegación en Angular",
+      "tipo": "desarrollo",
+      "tema_principal": "Inversión de control en una SPA",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "Arquitectura standalone",
+        "Router",
+        "Componentes y servicios",
+        "Data binding"
+      ],
+      "pregunta": "Una aplicación de tareas pasa de abrir una página completa por sección a navegar dentro de una SPA Angular. El listado y los ítems que lo componen tienen que reutilizarse.",
+      "consignas": [
+        "Explicá quién decide cuándo crear y actualizar la vista cuando cambia la ruta en Angular.",
+        "Compará el control que ejerce un framework sobre la navegación con el de una aplicación que usa funciones de una biblioteca.",
+        "Justificá la organización standalone con un ejemplo de cómo se arma el listado de tareas."
+      ],
+      "criterios_minimos": [
+        "Inversión de control",
+        "SPA con navegación dentro de la página",
+        "Router activa la vista",
+        "Servicio de datos separado de presentación",
+        "Data binding",
+        "Dependencias del template declaradas por el componente"
+      ],
+      "respuesta_modelo": "En una SPA, la aplicación permanece cargada en el navegador. El router activa el componente de la ruta y el framework coordina su ciclo de vida y sus actualizaciones. En una aplicación que usa una biblioteca para una tarea puntual, el código que la usa decide cuándo llamar a sus funciones.\n\nUn listado standalone puede declarar que su template usa el componente de ítem. El listado obtiene los datos a través del servicio y el data binding los refleja en la vista. Esta organización deja visible de qué depende la vista y permite que Angular coordine el arranque y la navegación.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Framework, Single Page Application y cómo funciona Angular",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 3-4"
+        },
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Arquitectura standalone y arranque de la aplicación",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 10-11"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "titulo": "De la computadora de desarrollo al navegador",
+      "tipo": "desarrollo",
+      "tema_principal": "Entorno de herramientas de Angular",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "Node.js",
+        "npm y package.json",
+        "Angular CLI",
+        "Build de Angular"
+      ],
+      "pregunta": "El listado de tareas se ve durante el desarrollo con la CLI. El equipo quiere publicar la interfaz para que el navegador la use desde Nginx.",
+      "consignas": [
+        "Explicá qué responsabilidad cumple Node.js antes de que el navegador pueda ejecutar Angular.",
+        "Compará qué ofrece el servidor de desarrollo con el resultado que se publica en Nginx.",
+        "Justificá el papel de package.json con un ejemplo de cómo se comparte el proyecto Angular."
+      ],
+      "criterios_minimos": [
+        "Node.js como entorno de herramientas",
+        "Dependencias en `package.json`",
+        "npm instala los paquetes",
+        "Scripts del proyecto",
+        "Servidor de desarrollo con recarga",
+        "Build de archivos estáticos"
+      ],
+      "respuesta_modelo": "Node.js ejecuta las herramientas de Angular. npm lee las dependencias y los scripts que declara `package.json`. La CLI puede ejecutar el servidor de desarrollo y recompilar ante cambios, lo que favorece el trabajo diario. El navegador recibe HTML, CSS y JavaScript, que son el resultado que puede ejecutar.\n\nPara publicar el listado generaría el build y entregaría sus archivos mediante Nginx. Si otra persona toma el proyecto, `package.json` le permite conocer qué dependencias necesita y qué scripts se usan para levantarlo o construirlo. Las herramientas operan durante el desarrollo y la compilación.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Node.js, npm, package.json y entorno de trabajo de Angular",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 5-6"
+        },
+        {
+          "unidad": "Sin unidad declarada: documento «Arquitectura y Despliegue»",
+          "tema": "El contenedor de frontend y el build en dos etapas",
+          "documento": "Arquitectura y Despliegue",
+          "paginas": "p. 17"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "titulo": "Una dependencia en cada lado de la API",
+      "tipo": "desarrollo",
+      "tema_principal": "Inyección de dependencias entre frontend y backend",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "@Injectable",
+        "Alcance de inyección",
+        "Servicios compartidos",
+        "Spring Boot"
+      ],
+      "pregunta": "En la aplicación de tareas, un componente Angular recibe el servicio que consulta datos. Del otro lado, un controlador de Spring Boot recibe el servicio que resuelve la operación.",
+      "consignas": [
+        "Explicá qué responsabilidad delega cada consumidor al contenedor de dependencias.",
+        "Compará el efecto de un proveedor de Angular en la raíz con el de un proveedor en un componente.",
+        "Justificá la separación de instancias con un ejemplo del contador de tareas y la API."
+      ],
+      "criterios_minimos": [
+        "Inyector de Angular administra instancias",
+        "Servicio declarado para inyección",
+        "ApplicationContext de Spring Boot",
+        "Proveedor raíz compartido",
+        "Proveedor local al componente",
+        "Comunicación entre procesos por API"
+      ],
+      "respuesta_modelo": "El componente de Angular pide su servicio y el inyector resuelve la instancia. El controlador de Spring Boot recibe su propia dependencia del ApplicationContext. Cada contenedor arma las piezas que corren en su lado. La solicitud HTTP conecta el servicio del frontend con la operación que ofrece el backend.\n\nSi el listado y el contador necesitan un estado común, ambos pueden consumir el servicio de la raíz. Dar a cada componente un proveedor local puede generar instancias separadas y valores distintos. El backend administra sus propias dependencias y puede confirmar cambios que luego recibe el servicio Angular.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "El Injector y @Injectable, scopes y comparación con Spring Boot",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 7-10"
+        },
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Servicios compartidos para listado y contador",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "p. 20"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "titulo": "La lista cuando cambian los datos",
+      "tipo": "desarrollo",
+      "tema_principal": "Identidad y estados en el template",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "@if",
+        "@for con track",
+        "@switch",
+        "Datos de la API"
+      ],
+      "pregunta": "El listado de tareas recibe datos del servidor. La interfaz puede mostrar una lista vacía o tareas con estados distintos. Luego una respuesta cambia el orden de las tareas.",
+      "consignas": [
+        "Explicá qué estado de la vista representarías con @if en el listado.",
+        "Compará el uso de @switch para el estado de una tarea con el de @for para recorrer la lista.",
+        "Justificá con un ejemplo qué identidad conservarías cuando la API devuelve las tareas en otro orden."
+      ],
+      "criterios_minimos": [
+        "Condición de lista con @if",
+        "Recorrido con @for",
+        "Identidad estable con track",
+        "Estado de tarea con @switch",
+        "Reutilización de la fila",
+        "Orden de respuesta separado de identidad"
+      ],
+      "respuesta_modelo": "`@if` permite elegir qué se muestra si hay tareas o si el listado está vacío. `@for` recorre los datos y crea la representación de cada tarea. Dentro de una fila, `@switch` permite elegir qué bloque mostrar según su estado, incluido el caso por defecto.\n\nSi una respuesta cambia el orden, usaría el identificador estable de la tarea con `track`. Así Angular puede relacionar cada elemento con su representación previa. Por ejemplo, una tarea que cambia de posición puede conservar su fila y el estado asociado a ella.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Nuevo control flow con @if, @for y @switch",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 12-13"
+        },
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Observables para obtener las tareas del servidor",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 16-17"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "titulo": "Consultar al entrar y limpiar al salir",
+      "tipo": "desarrollo",
+      "tema_principal": "Ciclo de vida de una suscripción",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "Entradas de componentes",
+        "ngOnInit",
+        "ngOnDestroy",
+        "RxJS"
+      ],
+      "pregunta": "El componente de tareas consulta al servicio al entrar en pantalla. También puede cambiar una entrada del componente y el usuario puede abandonar el listado antes de que termine el trabajo.",
+      "consignas": [
+        "Explicá cuándo iniciarías la carga que depende de los datos de entrada.",
+        "Compará la primera inicialización con un cambio posterior de una entrada.",
+        "Justificá con un ejemplo qué trabajo cancelarías al destruir el componente."
+      ],
+      "criterios_minimos": [
+        "Datos iniciales listos en la inicialización",
+        "ngOnInit ocurre una vez",
+        "ngOnChanges responde a entradas",
+        "Consulta como Observable",
+        "Limpieza al destruir la vista",
+        "Prevención de trabajo fuera de la pantalla"
+      ],
+      "respuesta_modelo": "La carga inicial puede iniciarse en `ngOnInit`, cuando el componente ya tiene sus datos de entrada iniciales. Si la entrada cambia más adelante, `ngOnChanges` permite reaccionar al nuevo valor. Separaría la primera preparación de los cambios de datos que vuelven a requerir una consulta.\n\nSi el usuario deja el listado mientras queda una suscripción activa, la cancelaría al destruir el componente. Por ejemplo, dejaría de escuchar el servicio cuando esa vista se cierra. Así el flujo pendiente queda ligado a la vida del consumidor que necesita mostrarlo.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Ciclo de vida de los componentes",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 13-15"
+        },
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Observable, Subscription y cancelación al destruir",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 16-17"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "titulo": "Datos de entrada, contenido y vista lista",
+      "tipo": "desarrollo",
+      "tema_principal": "Momento de usar el ciclo de vida",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "Contenido proyectado",
+        "Vista y componentes hijos",
+        "Detección de cambios",
+        "Componentes de tareas"
+      ],
+      "pregunta": "El listado de tareas usa componentes hijos y también recibe contenido externo. Parte del trabajo depende de los datos iniciales y otra parte necesita que la vista esté disponible.",
+      "consignas": [
+        "Explicá qué trabajo puede comenzar cuando ya están disponibles los datos de entrada.",
+        "Compará el momento en que se puede usar el contenido proyectado con el momento en que se puede acceder a los hijos de la vista.",
+        "Justificá con un ejemplo cuándo harías una comprobación de la vista en vez de repetir una carga."
+      ],
+      "criterios_minimos": [
+        "Inicialización con datos de entrada",
+        "Contenido proyectado",
+        "Vista propia y componentes hijos",
+        "Hooks de inicialización",
+        "Hooks de comprobación",
+        "Carga inicial separada de cada revisión"
+      ],
+      "respuesta_modelo": "Los datos de entrada permiten iniciar la carga de tareas en `ngOnInit`. `ngAfterContentInit` corresponde a la inicialización del contenido proyectado. `ngAfterViewInit` corresponde a la vista propia y sus componentes hijos. Cada operación puede esperar el momento en que queda disponible la pieza que necesita.\n\n`ngAfterContentChecked` y `ngAfterViewChecked` corresponden a comprobaciones posteriores del contenido y de la vista. `ngDoCheck` permite comprobaciones personalizadas durante la detección de cambios. Por ejemplo, usaría una comprobación de la vista para verificar el listado después de actualizarlo y reservaría la carga inicial para la inicialización.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Tabla de hooks y momentos del ciclo de vida",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 13-15"
+        },
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Componentes y servicios para listar tareas",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 4 y 19-20"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "titulo": "Filtrar tareas y conservar el error",
+      "tipo": "desarrollo",
+      "tema_principal": "Operadores y estados de un Observable",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "pipe() y map",
+        "Filtrado y combinación",
+        "catchError",
+        "Ciclo de una suscripción"
+      ],
+      "pregunta": "El servicio recibe tareas de la API y la pantalla muestra las pendientes. En algunas consultas llega una lista vacía. En otras, el servidor devuelve un error.",
+      "consignas": [
+        "Explicá cómo prepararías la lista de pendientes a partir del flujo original.",
+        "Compará lo que significa una lista vacía con un error de la consulta.",
+        "Justificá con un ejemplo por qué conviene representar esos resultados de forma visible en el listado."
+      ],
+      "criterios_minimos": [
+        "Observable del servicio",
+        "Composición de operadores con pipe()",
+        "Transformación de cada lista",
+        "Flujo original conservado",
+        "Error terminal o flujo alternativo",
+        "Vacío exitoso distinguible de error",
+        "Canales next, error y complete"
+      ],
+      "respuesta_modelo": "El servicio puede transformar el Observable con `pipe()` antes de que la vista lo consuma. Por ejemplo, `map` transforma la lista recibida en una lista de tareas pendientes. El flujo original queda disponible para otras necesidades. Si la pantalla también necesita valores de otro flujo, puede combinarlos explícitamente.\n\nUna respuesta con datos llega por `next` y luego puede completarse. Una lista sin pendientes es un resultado válido. Un fallo termina el flujo por el canal de error. Si `catchError` entrega una lista vacía como valor alternativo, la interfaz necesita preservar de otra forma la información del fallo. Mostrar un mensaje de error permite distinguirlo de un listado realmente vacío.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Observable, Subscription, operadores y catchError",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 16-19"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "titulo": "De una fila al contador de tareas",
+      "tipo": "desarrollo",
+      "tema_principal": "Comunicación entre componentes",
+      "unidad_tema_principal": "Anexo: Repaso de Angular",
+      "temas_cruzados": [
+        "@Input",
+        "@Output",
+        "Servicios compartidos",
+        "RxJS"
+      ],
+      "pregunta": "La lista de tareas alimenta cada fila y recibe la acción de completar una tarea. También hay un contador de pendientes en una parte distinta de la aplicación.",
+      "consignas": [
+        "Explicá cómo llega a cada fila el dato de la tarea que debe mostrar.",
+        "Compará cómo se enteran de la acción el componente padre y el contador ubicado en otra rama.",
+        "Justificá el servicio compartido con un ejemplo de una tarea que deja de estar pendiente."
+      ],
+      "criterios_minimos": [
+        "Dato del padre al hijo con @Input",
+        "Evento del hijo al padre con @Output",
+        "Identificador de la tarea",
+        "Servicio común a ramas alejadas",
+        "Estado compartido como Observable",
+        "Actualización de lista y contador"
+      ],
+      "respuesta_modelo": "El listado entrega la tarea a la fila con `@Input`. La fila avisa con `@Output` que se completó una tarea y puede adjuntar su identificador. El listado recibe esa acción por su relación directa con la fila. Para que se entere el contador sería costoso pasar datos y eventos por componentes intermedios.\n\nUn servicio compartido puede mantener el estado común y exponer un Observable. Cuando la tarea deja de estar pendiente, el listado y el contador reciben la actualización desde la misma fuente. Por ejemplo, la fila cambia su estado y el contador disminuye al observar el conjunto actualizado.",
+      "fuentes": [
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Comunicación entre componentes, @Input y @Output",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "pp. 19-20"
+        },
+        {
+          "unidad": "Anexo: Repaso de Angular",
+          "tema": "Servicios compartidos y contador de tareas",
+          "documento": "Anexo: Repaso de Angular",
+          "paginas": "p. 20"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Subjects como fuente de eventos compartidos",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 4-8"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "titulo": "Del dato recibido al estado que se consulta",
+      "tipo": "desarrollo",
+      "tema_principal": "Modelos de reactividad push y pull",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "Observable de HttpClient",
+        "Lectura de signals",
+        "computed()",
+        "Estado de inscripciones"
+      ],
+      "pregunta": "En el portal, el servidor entrega materias disponibles y el componente muestra las inscriptas y su carga crediticia. La interfaz necesita reaccionar a las respuestas y consultar el estado vigente.",
+      "consignas": [
+        "Explicá qué significa recibir valores por push en la consulta de materias.",
+        "Compará la recepción del flujo con la lectura de una signal dentro de una derivación.",
+        "Justificá la carga crediticia como valor derivado con un ejemplo de cambio de inscripción."
+      ],
+      "criterios_minimos": [
+        "Respuesta que llega a lo largo del tiempo",
+        "Observable como flujo push",
+        "Lectura síncrona del valor actual",
+        "Dependencia registrada durante la lectura",
+        "Créditos derivados con computed()",
+        "Propagación sin sincronización manual"
+      ],
+      "respuesta_modelo": "La consulta HTTP puede representarse como un Observable que emite cuando llega la respuesta. El componente reacciona cuando la fuente entrega un valor. Una signal ofrece la lectura del valor actual al invocarla. Cuando una derivación la lee, Angular puede registrar esa dependencia y actualizar lo que se deriva si cambia el estado.\n\nPara la carga crediticia, mantendría la selección de materias como estado y expresaría el total con `computed()`. Por ejemplo, al quitar una materia se modifica la selección y el total se vuelve a calcular para la próxima lectura que lo necesite. El cálculo sigue vinculado a la misma fuente.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Observable y RxJS",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "¿Qué es la reactividad?, push y pull",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 8-9"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Signals, computed y componente de inscripciones",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 9-13"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "titulo": "El panel que se conecta después",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Estado vigente para suscriptores tardíos",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "Subject",
+        "Valor inicial",
+        "Servicio de comisiones",
+        "Exposición como Observable"
+      ],
+      "pregunta": "El servicio de comisiones comunica altas de inscripción y cambios de estado. El panel de la comisión puede abrirse después de que ya hubo novedades. El diagrama deja abierta la decisión de cómo atender a ese panel.",
+      "consignas": [
+        "Explicá qué necesita conservar la caja marcada con «?» para atender a un panel que se abre tarde.",
+        "Compará ese comportamiento con el del flujo de eventos de alta.",
+        "Justificá el control de las emisiones con un ejemplo de cambio de estado de la comisión."
+      ],
+      "criterios_minimos": [
+        "Subject distribuye eventos a oyentes presentes",
+        "BehaviorSubject para estado vigente",
+        "Valor inicial explícito",
+        "Último valor al suscribirse tarde",
+        "Emisiones internas al servicio",
+        "Exposición mediante asObservable()"
+      ],
+      "respuesta_modelo": "Los eventos de alta pueden enviarse con un `Subject` a los consumidores que escuchan en ese momento. El panel tardío necesita conocer el estado que ya existe. Para esa caja usaría un `BehaviorSubject`, que tiene un valor inicial y entrega el último valor vigente al suscribirse.\n\nEl servicio mantiene el control de las emisiones y expone el flujo con `asObservable()`. Por ejemplo, cuando la comisión pasa a cerrada, el servicio emite ese valor. Un panel abierto después puede leer cerrada como estado inicial de su suscripción. El flujo de altas sigue representando eventos para la operación y sus suscriptores.",
+      "diagrama": {
+        "nodos": [
+          {
+            "id": "servicio",
+            "label": "Comisiones",
+            "col": 0,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "subject",
+            "label": "Subject",
+            "col": 1,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "eventos",
+            "label": "Eventos",
+            "col": 2,
+            "row": 0,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          },
+          {
+            "id": "estado",
+            "label": "BehaviorSubject",
+            "col": 1,
+            "row": 1,
+            "tipo": "decision",
+            "oculto": true,
+            "error": false
+          },
+          {
+            "id": "panel",
+            "label": "Panel tardío",
+            "col": 2,
+            "row": 1,
+            "tipo": "frontend",
+            "oculto": false,
+            "error": false
+          }
+        ],
+        "aristas": [
+          {
+            "de": "servicio",
+            "a": "subject",
+            "label": "Altas",
+            "error": false
+          },
+          {
+            "de": "subject",
+            "a": "eventos",
+            "label": "",
+            "error": false
+          },
+          {
+            "de": "servicio",
+            "a": "estado",
+            "label": "Estado",
+            "error": false
+          },
+          {
+            "de": "estado",
+            "a": "panel",
+            "label": "",
+            "error": false
+          }
+        ],
+        "errores": []
+      },
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Subject, BehaviorSubject y servicio de comisiones con Subjects",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 4-8"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "titulo": "Mostrar el primer resultado de un Observable",
+      "tipo": "desarrollo",
+      "tema_principal": "Conversión de un flujo a estado de vista",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "toSignal()",
+        "AsyncPipe",
+        "Observable de HttpClient",
+        "Contexto de inyección"
+      ],
+      "pregunta": "El portal obtiene la lista de materias desde un servicio RxJS. El componente se muestra antes de que llegue la primera respuesta y usa el resultado tanto en la plantilla como en su lógica de vista.",
+      "consignas": [
+        "Explicá qué valor puede ofrecer toSignal() antes de la primera emisión.",
+        "Compará dónde se consume el flujo al usar AsyncPipe y al convertirlo a signal.",
+        "Justificá con un ejemplo por qué crearías la conversión una sola vez."
+      ],
+      "criterios_minimos": [
+        "toSignal() se suscribe al crearla",
+        "Valor inicial explícito o undefined",
+        "Contexto de inyección",
+        "Lectura desde la lógica y el template",
+        "AsyncPipe consume el Observable en la plantilla",
+        "Suscripción asociada a su ciclo de vida",
+        "Una conversión reutilizada"
+      ],
+      "respuesta_modelo": "`toSignal()` se suscribe al Observable y permite leer su valor actual desde una signal. Antes de que llegue la primera emisión puede ofrecer el valor inicial indicado o `undefined`. La conversión se crea en un contexto de inyección adecuado y su suscripción queda asociada al ciclo de vida del consumidor que la creó.\n\n`AsyncPipe` permite consumir el flujo desde el template. Si también necesito el valor en la lógica del componente, usaría una conversión reutilizable. Por ejemplo, al mostrar las materias en más de un lugar leería la misma signal. Crear otra conversión a partir del Observable HTTP puede abrir otra suscripción.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "toSignal(), valor inicial, contexto y suscripción",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 13-14"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "AsyncPipe y notificación de cambios",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 15-17"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "titulo": "La vista tras quitar Zone.js",
+      "tipo": "desarrollo",
+      "tema_principal": "Notificación a la detección de cambios",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "Zone.js",
+        "Zoneless",
+        "OnPush",
+        "AsyncPipe y markForCheck()"
+      ],
+      "pregunta": "La pantalla de inscripciones recibe una respuesta de la API. El componente guarda los datos desde una suscripción manual. Después de migrar a zoneless, la asignación ocurre pero la vista puede seguir igual.",
+      "consignas": [
+        "Explicá por qué puede cambiar el dato sin que se programe la revisión de la vista.",
+        "Compará el aviso de una signal leída en el template con el que produce AsyncPipe al recibir una emisión.",
+        "Justificá cómo conservarías la suscripción manual con un ejemplo del listado."
+      ],
+      "criterios_minimos": [
+        "Asignación a una propiedad",
+        "Notificación dirigida en zoneless",
+        "Detección distinta de su disparador",
+        "Signal leída por el template",
+        "AsyncPipe marca la vista",
+        "markForCheck() en la suscripción",
+        "Revisión de una vista OnPush"
+      ],
+      "respuesta_modelo": "Con Zone.js, ciertas tareas asíncronas daban lugar a una revisión general. En zoneless, Angular necesita una notificación concreta. Cambiar una propiedad en una suscripción manual puede dejar actualizado el dato sin que se haya marcado la vista correspondiente para revisar.\n\nUna signal que lee el template notifica cuando cambia su valor. `AsyncPipe` marca la vista al recibir una emisión. Si conservo la suscripción manual del listado, después de actualizar los datos usaría `markForCheck()` para avisar que esa vista debe revisarse. Así puedo conservar la estrategia OnPush y hacer explícito el aviso.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Detección de cambios sin Zone.js y OnPush",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 15-17"
+        },
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Qué se rompe al migrar a zoneless",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 17-18"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "titulo": "Esperar a la vista después de una actualización",
+      "tipo": "desarrollo",
+      "tema_principal": "Sincronización con el render en zoneless",
+      "unidad_tema_principal": "Unidad 2: Reactividad en Angular moderno",
+      "temas_cruzados": [
+        "Reactive Forms",
+        "Notificaciones de cambio",
+        "NgZone y hooks de render",
+        "PendingTasks en SSR"
+      ],
+      "pregunta": "Durante la migración del portal a zoneless, una pantalla actualiza un Reactive Form al recibir datos. Parte de su lógica necesita esperar a que la vista refleje ese cambio.",
+      "consignas": [
+        "Explicá qué queda actualizado cuando el formulario recibe nuevos valores.",
+        "Compará esperar la actualización del DOM con esperar una tarea antes de serializar en el servidor.",
+        "Justificá una notificación de cambio con un ejemplo de la pantalla."
+      ],
+      "criterios_minimos": [
+        "Reactive Forms actualiza el modelo",
+        "Emisión de cambios del formulario",
+        "Notificación explícita a Angular",
+        "Espera de render con afterNextRender()",
+        "Estabilidad de NgZone en zoneless",
+        "PendingTasks para serialización SSR"
+      ],
+      "respuesta_modelo": "Una actualización del Reactive Form puede cambiar el modelo y emitir por su Observable. Para que la vista se revise, puedo conectar esa emisión con una notificación dirigida. Por ejemplo, marcaría el componente al recibir el cambio del formulario o reflejaría el dato en una signal que lea el template.\n\nSi necesito trabajar cuando el DOM ya refleja el cambio, usaría un callback de render como `afterNextRender()`. En zoneless, los observables de estabilidad de NgZone dejan de ofrecer esa señal. Para una tarea asíncrona que debe completar antes de serializar en el servidor, `PendingTasks` comunica otra condición de espera.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 2: Reactividad en Angular moderno",
+          "tema": "Reactive Forms, NgZone, callbacks de render y nota sobre SSR en zoneless",
+          "documento": "Unidad 2: Reactividad en Angular moderno",
+          "paginas": "pp. 17-18"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "titulo": "El modelo y lo que muestra el formulario",
+      "tipo": "desarrollo",
+      "tema_principal": "Modelo de Signal Forms",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "form() y FormField",
+        "Reactive Forms",
+        "Estado de los campos",
+        "Datos de una inscripción"
+      ],
+      "pregunta": "El portal abre el formulario de inscripción con datos previos y permite cambiar materia, comisión y turno. El equipo busca mantener alineados el modelo, los campos y los mensajes de la vista.",
+      "consignas": [
+        "Explicá cómo se actualizan el modelo y el campo cuando el estudiante cambia una selección.",
+        "Compará el vínculo entre datos y controles en Signal Forms y Reactive Forms.",
+        "Justificá con un ejemplo cuándo mostrarías el error de un campo."
+      ],
+      "criterios_minimos": [
+        "Modelo en una signal",
+        "Árbol de campos con form()",
+        "Vínculo con FormField",
+        "Actualización entre modelo y vista",
+        "Controles declarados en Reactive Forms",
+        "Interacción y validez del campo",
+        "Disponibilidad separada del estado de validación"
+      ],
+      "respuesta_modelo": "`form()` construye un árbol de campos a partir de una signal que contiene el modelo. `FormField` enlaza el campo con la entrada de la vista. Un cambio en el modelo puede reflejarse en ese campo, y una edición del usuario actualiza los datos del modelo.\n\nEn Reactive Forms se declaran controles y grupos para organizar el formulario. En Signal Forms, la estructura del modelo determina los campos. Para mostrar un error de materia obligatoria podría esperar a que el campo haya sido tocado. Su disponibilidad y sus errores aportan información diferente para decidir qué mostrar.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Signal Forms y form()",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 3-4"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El estado de cada campo y Signal Forms o Reactive Forms",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 7-9"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "titulo": "Validar turno, créditos y cupo",
+      "tipo": "desarrollo",
+      "tema_principal": "Alcance de una regla de validación",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "Validación declarativa",
+        "validate() y valueOf()",
+        "validateTree()",
+        "validateHttp()"
+      ],
+      "pregunta": "El formulario del portal tiene una regla para el turno de la comisión, otra para el conjunto de materias y otra para el cupo disponible en el servidor.",
+      "consignas": [
+        "Explicá cómo se vuelve a evaluar la relación entre turno y comisión cuando cambia uno de los valores.",
+        "Compará qué datos necesita una regla de conjunto y qué datos necesita una regla remota.",
+        "Justificá dónde mostrarías un error con un ejemplo de las materias seleccionadas."
+      ],
+      "criterios_minimos": [
+        "Reglas declaradas en el esquema",
+        "Lectura cruzada con valueOf()",
+        "Dependencias de turno y comisión",
+        "Regla de conjunto con validateTree()",
+        "Consulta de cupo con validateHttp()",
+        "Error dirigido al campo relevante"
+      ],
+      "respuesta_modelo": "Una regla declarada con `validate()` puede leer el valor actual del turno y el de la comisión con `valueOf()`. Así se vuelve a evaluar cuando cambia un valor del que depende. Para el límite de créditos usaría `validateTree()`, porque el total depende del conjunto de materias elegidas.\n\nEl cupo vigente requiere una consulta al backend, que puede expresarse con `validateHttp()`. Si el problema es el total de créditos, mostraría el error junto a la selección de materias, donde el estudiante puede corregir el conjunto. Así se distingue el origen de la regla del lugar donde se presenta el error.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Validación declarativa y validación cruzada",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 5"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "validateTree(), validateHttp() y estado pendiente",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 5-7"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "titulo": "El rechazo del backend al inscribirse",
+      "tipo": "desarrollo",
+      "tema_principal": "Ciclo de envío de Signal Forms",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "FormRoot",
+        "submit()",
+        "Estado submitting()",
+        "Errores de campo"
+      ],
+      "pregunta": "El estudiante confirma la inscripción desde el formulario. La solicitud demora y el backend puede rechazar la inscripción con un error que corresponde a una selección del formulario.",
+      "consignas": [
+        "Explicá qué papel cumple FormRoot al iniciar la acción de envío.",
+        "Compará cómo se representa una solicitud en curso y un rechazo devuelto por el backend.",
+        "Justificá con un ejemplo dónde mostrarías el error de la selección."
+      ],
+      "criterios_minimos": [
+        "FormRoot delega el envío",
+        "submit() revisa el formulario",
+        "Campos tocados al intentar enviar",
+        "Acción asíncrona",
+        "submitting() durante la espera",
+        "Bloqueo de otro envío",
+        "Error asignado al campo"
+      ],
+      "respuesta_modelo": "`FormRoot` vincula el formulario con la acción de `submit()`. El intento de envío marca los campos como tocados para mostrar errores que ya existían y la acción realiza la solicitud cuando se cumplen las condiciones de validación. Durante la acción, `submitting()` permite indicar el estado de espera y bloquear un segundo intento.\n\nSi el servidor rechaza la inscripción, el resultado de la acción puede devolver un error dirigido al campo que el estudiante debe corregir. Por ejemplo, un rechazo asociado a la selección de comisión puede mostrarse en ese campo. La espera y el rechazo producen estados distintos para la vista.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El estado de cada campo",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 7"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El envío, FormRoot, submit() y errores de servidor",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 8"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "titulo": "Notas al cambiar la materia",
+      "tipo": "desarrollo",
+      "tema_principal": "Parámetros y estados de resource()",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "Signals",
+        "Loader asíncrono",
+        "AbortSignal",
+        "Lectura segura del valor"
+      ],
+      "pregunta": "El portal muestra las notas de una materia elegida. El estudiante puede cambiar de materia antes de que termine la consulta o pedir que se recarguen las notas de la misma materia.",
+      "consignas": [
+        "Explicá qué decisión toma el recurso al cambiar el parámetro de la consulta.",
+        "Compará cómo se representa una carga para otra materia y una recarga de la materia vigente.",
+        "Justificá con un ejemplo qué mostrarías si la consulta falla."
+      ],
+      "criterios_minimos": [
+        "Parámetro reactivo",
+        "Estado idle sin parámetro",
+        "Loader ejecutado con el parámetro actual",
+        "Cancelación mediante AbortSignal",
+        "Valor anterior durante recarga",
+        "Estado error",
+        "hasValue() antes de leer"
+      ],
+      "respuesta_modelo": "El parámetro de `resource()` puede depender de la materia seleccionada. Si falta una selección válida, el recurso puede quedar en `idle`. Cuando cambia el parámetro, comienza otra carga y el loader recibe un `AbortSignal` que puede usar para cancelar la petición anterior.\n\nUna recarga de la misma materia puede conservar el valor previo mientras llega la actualización. Para una materia nueva, mostraría la carga correspondiente hasta tener su resultado. Si falla la consulta, mostraría el estado de error y comprobaría `hasValue()` antes de leer el valor que usaría la vista.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "resource(), parámetros, loader, cancelación y estados",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 11-13"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "titulo": "Elegir una API de lectura para el portal",
+      "tipo": "desarrollo",
+      "tema_principal": "Selección entre APIs de datos asíncronos",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "resource()",
+        "httpResource()",
+        "rxResource()",
+        "HttpClient para mutaciones"
+      ],
+      "pregunta": "Las notas del portal se pueden traer directamente por HTTP. Otra parte de la interfaz ya prepara sus datos como un flujo RxJS. La confirmación de inscripción también escribe en el servidor.",
+      "consignas": [
+        "Explicá qué aporta un recurso a la vista que consulta datos asíncronos.",
+        "Compará la elección de un recurso para la lectura HTTP y para el flujo RxJS existente.",
+        "Justificá con un ejemplo qué usarías para ejecutar la inscripción."
+      ],
+      "criterios_minimos": [
+        "Estado de carga, valor y error",
+        "Parámetros reactivos",
+        "resource() para fuente asíncrona genérica",
+        "httpResource() para lectura HTTP",
+        "rxResource() para fuente Observable",
+        "Mutación explícita con HttpClient"
+      ],
+      "respuesta_modelo": "Un recurso permite leer el valor, la carga y el error como estado reactivo. Para una fuente asíncrona genérica puedo usar `resource()`. Para las notas consultadas por HTTP elegiría `httpResource()`. Si el servicio ya produce un Observable con operadores, `rxResource()` permite aprovechar esa fuente y exponerla como recurso.\n\nPara confirmar la inscripción usaría `HttpClient` desde la acción del estudiante. Esa mutación debe dispararse en el momento elegido por la persona. Las lecturas reactivas se vinculan a parámetros que pueden cambiar y volver a disparar la consulta.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "resource() y estado de datos asíncronos",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 10-12"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "httpResource(), tabla comparativa y rxResource()",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 13-14"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Cuándo usar cada API de datos",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 25"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "titulo": "El servicio nuevo y el identificador anterior",
+      "tipo": "desarrollo",
+      "tema_principal": "Identidad de proveedores con InjectionToken",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "Tokens de inyección",
+        "useClass",
+        "useExisting",
+        "Instancia compartida"
+      ],
+      "pregunta": "El portal cambia su servicio de registro de eventos. Una parte de Angular todavía solicita el servicio anterior y otra parte ya usa el nuevo. Ambas deben compartir la misma instancia.",
+      "consignas": [
+        "Explicá cómo identifica Angular la dependencia solicitada por cada consumidor.",
+        "Compará qué efecto tienen useClass y useExisting sobre la instancia que recibe cada consumidor.",
+        "Justificá con un ejemplo cómo mantendrías el acceso por el identificador anterior."
+      ],
+      "criterios_minimos": [
+        "Identidad del objeto InjectionToken",
+        "Descripción del token para diagnóstico",
+        "Proveedor resuelto por identificador",
+        "useClass vinculado a una clase",
+        "useExisting como alias",
+        "Instancia compartida por ambos identificadores"
+      ],
+      "respuesta_modelo": "`InjectionToken` identifica una dependencia mediante el propio objeto del token. Dos tokens con la misma descripción tienen identidades distintas. El proveedor indica cómo resolver el valor. Con `useClass`, el inyector puede crear una instancia nueva para ese registro.\n\nSi el portal conserva el identificador anterior para el servicio de registro, usaría `useExisting` para que apunte al proveedor nuevo. Por ejemplo, un consumidor que solicita el servicio anterior y otro que solicita el nuevo reciben la misma instancia. Así comparten el estado que ese servicio administra.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "InjectionToken y elección de proveedores",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 15-16"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "useClass, useExisting e identidad de instancia",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 16-17"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "titulo": "El token y el registro de la solicitud",
+      "tipo": "desarrollo",
+      "tema_principal": "Orden de los interceptores HTTP",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "Autenticación HTTP",
+        "Clonación de la petición",
+        "Registro de peticiones",
+        "Propagación de error"
+      ],
+      "pregunta": "El portal adjunta un token en las solicitudes a la API y también registra el tráfico. El equipo tiene que decidir cómo ordenar ambas responsabilidades en la cadena.",
+      "consignas": [
+        "Explicá por qué el interceptor crea otra petición al agregar el token.",
+        "Compará qué puede observar el registro al colocarlo antes o después del interceptor de autenticación.",
+        "Justificá con un ejemplo cómo manejarías un 401 conservando la información que necesita el servicio."
+      ],
+      "criterios_minimos": [
+        "Petición HTTP inmutable",
+        "Clonación con req.clone()",
+        "Delegación al siguiente interceptor",
+        "Orden de salida de la cadena",
+        "Respuesta en orden inverso",
+        "Token fuera de los logs",
+        "Propagación de 401 al servicio"
+      ],
+      "respuesta_modelo": "El interceptor recibe una petición inmutable. Para agregar el token la clona y pasa la versión resultante a `next`. El orden de salida determina qué versión ve cada interceptor. Si el registro va después de autenticación, podría observar la cabecera agregada. Ubicarlo antes reduce esa exposición en el registro de la petición.\n\nLa respuesta atraviesa la cadena en orden inverso. Si la API de inscripciones devuelve un 401, el interceptor puede coordinar el regreso al inicio de sesión y volver a emitir el error. El servicio que hizo la consulta conserva así la posibilidad de representar el fallo en su propio flujo.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Interceptores HTTP funcionales y req.clone()",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 18-19"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Tratamiento de 401, registro y orden de interceptores",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 19-20"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "titulo": "Cancelar o redirigir el acceso",
+      "tipo": "desarrollo",
+      "tema_principal": "Decisiones de un guard funcional",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "CanActivateFn",
+        "UrlTree y RedirectCommand",
+        "Estado de sesión",
+        "Autorización del backend"
+      ],
+      "pregunta": "Un estudiante sin sesión intenta entrar a inscripciones. El portal puede evitar la navegación o dirigirlo al inicio de sesión para que sepa cómo continuar.",
+      "consignas": [
+        "Explicá en qué momento interviene la decisión del guard.",
+        "Compará qué ocurre para el usuario si el guard devuelve false o devuelve una redirección.",
+        "Justificá el destino con un ejemplo de acceso a inscripciones."
+      ],
+      "criterios_minimos": [
+        "Decisión antes de activar la ruta",
+        "Guard lee la sesión",
+        "false cancela la navegación",
+        "UrlTree permite redirigir",
+        "RedirectCommand para opciones adicionales",
+        "API autoriza cada petición"
+      ],
+      "respuesta_modelo": "El guard decide antes de que Angular active la ruta. Devolver `false` cancela el cambio. Devolver un `UrlTree` indica al router otro destino. Un `RedirectCommand` permite expresar una redirección que necesita opciones adicionales de navegación.\n\nSi el estudiante intenta entrar a inscripciones sin sesión, lo dirigiría al inicio de sesión para indicar cómo continuar. Esa decisión organiza la experiencia de navegación. Después de entrar, el backend sigue siendo responsable de autorizar cada operación que intenta realizar el estudiante.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "Guards funcionales, valores de retorno y alcance de seguridad",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 22-23"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El portal completo y protección de inscripciones",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 24"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "titulo": "Mostrar el historial en el momento adecuado",
+      "tipo": "desarrollo",
+      "tema_principal": "Activación de un bloque diferido",
+      "unidad_tema_principal": "Unidad 3: Angular moderno aplicado",
+      "temas_cruzados": [
+        "@defer",
+        "Disparadores de viewport e interacción",
+        "Placeholder, loading y error",
+        "Consulta con httpResource()"
+      ],
+      "pregunta": "La vista de inscripciones contiene el panel de historial. El estudiante puede desplazarse hasta él o abrirlo con una acción explícita. La consulta del historial puede comenzar al montarse el panel.",
+      "consignas": [
+        "Explicá qué trabajo puede postergarse hasta montar el panel.",
+        "Compará cuándo dispararías la carga al entrar en pantalla y cuándo esperarías una interacción.",
+        "Justificá con un ejemplo qué debería ver el usuario mientras el panel se prepara."
+      ],
+      "criterios_minimos": [
+        "Render del bloque postergado",
+        "Viewport al entrar en pantalla",
+        "Interacción como intención explícita",
+        "Placeholder antes del disparo",
+        "Loading mientras se resuelve el bloque",
+        "Error del bloque representado",
+        "Consulta iniciada por el panel"
+      ],
+      "respuesta_modelo": "`@defer` permite postergar el render del bloque hasta que ocurra su disparador. Si el panel inicia su propia lectura al montarse, esa consulta también puede empezar después. Con `on viewport` el bloque se prepara cuando el usuario llega a la zona. Con `on interaction` espera una acción explícita sobre el contenido.\n\nSi el historial aparece mientras el estudiante se desplaza, elegiría viewport. Mostraría su `@placeholder` antes del disparador y `@loading` mientras el bloque se prepara. Si esa preparación falla, mostraría un `@error`. Una vez montado el panel, su recurso puede indicar el estado de la consulta de datos.",
+      "fuentes": [
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "@defer, disparadores y estados del bloque",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 21-22"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "El portal completo y consulta diferida del historial",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "p. 24"
+        },
+        {
+          "unidad": "Unidad 3: Angular moderno aplicado",
+          "tema": "httpResource() y estado de lectura",
+          "documento": "Unidad 3: Angular moderno aplicado",
+          "paginas": "pp. 13-14"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2064 @@
+{
+  "titulo": "Preguntero de final v5 — Programación III · Back End",
+  "materia": "Programación III · Back End",
+  "descripcion": "Banco de 20 preguntas (v4): tema principal fuerte cruzado con otros temas, con diagramas para completar y para encontrar errores.",
+  "total": 30,
+  "preguntas": [
+    {
+      "id": 1,
+      "titulo": "Qué guarda cada variable: primitivos, referencias y contadores compartidos",
+      "tipo": "desarrollo",
+      "tema_principal": "Tipos primitivos vs tipos de referencia",
+      "unidad_tema_principal": "Unidad Temática N°1 — Introducción al lenguaje Java",
+      "temas_cruzados": [
+        "String y String Pool",
+        "Variables de instancia vs estáticas",
+        "Clase y objeto"
+      ],
+      "pregunta": "Un sistema de inscripciones modela a cada inscripto como un objeto `Alumno` con un identificador numérico y un nombre. Además mantiene un contador con el total de inscriptos. Al probarlo, el equipo nota que comparar dos nombres con `==` a veces da `true` y a veces `false`, y que el contador no se comporta como un atributo más del alumno.",
+      "consignas": [
+        "Compará tipos primitivos y de referencia aplicándolo al caso: ¿qué guarda la variable del identificador y qué guarda la variable que apunta a un `Alumno`, y dónde vive cada cosa?",
+        "Explicá por qué comparar los nombres con `==` puede fallar, vinculándolo con el String Pool y con la creación de objetos con `new`.",
+        "¿Cómo modelarías el contador de inscriptos y cuál es la diferencia con los atributos propios de cada `Alumno`? Relacionalo con la diferencia entre clase y objeto."
+      ],
+      "criterios_minimos": [
+        "primitivo guarda el valor directamente",
+        "referencia guarda la dirección de un objeto en el heap",
+        "String es un tipo de referencia, inmutable",
+        "String Pool reutiliza literales; new crea un objeto aparte",
+        "== compara referencias, equals() compara contenido",
+        "atributo de instancia: una copia por objeto",
+        "static: una sola copia asociada a la clase, compartida por todas las instancias"
+      ],
+      "respuesta_modelo": "La variable primitiva (el identificador numérico) almacena el valor directamente. La variable que apunta a un `Alumno` es de referencia: no contiene el objeto sino la dirección donde está guardado en el heap. El String también es un tipo de referencia: los literales entre comillas se buscan en el String Pool y se reutilizan, mientras que `new String(...)` crea un objeto separado; por eso `==` (que compara referencias) puede dar `true` o `false` según cómo se haya creado el texto, y para comparar el contenido hay que usar `equals()`.\n\nLa clase es la plantilla y cada `Alumno` es una instancia con su propia copia de los atributos (nombre, identificador). El contador, en cambio, debe ser una variable estática: pertenece a la clase, se crea al cargarla, existe aunque no haya instancias y todas las instancias comparten el mismo valor.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Tipos de datos: primitivos, de referencia, Primitivo vs Referencia",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Introducción al lenguaje Java (Material de Estudio)",
+          "paginas": "pp. 12-13"
+        },
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Tipo String y String Pool",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Introducción al lenguaje Java (Material de Estudio)",
+          "paginas": "pp. 13-14"
+        },
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Ámbito de una variable: clase y variables estáticas",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Introducción al lenguaje Java (Material de Estudio)",
+          "paginas": "pp. 18, 21"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Clase y Objeto",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 3-4"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titulo": "De escribir el código a ejecutarlo: JDK, JVM y empaquetado",
+      "tipo": "desarrollo",
+      "tema_principal": "Compilación y ejecución en Java (JDK y JVM)",
+      "unidad_tema_principal": "Unidad Temática N°1 — Introducción al lenguaje Java",
+      "temas_cruzados": [
+        "Bytecode y portabilidad",
+        "JAR y empaquetamiento",
+        "Maven: fase package",
+        "Spring Boot: JAR ejecutable vs WAR"
+      ],
+      "pregunta": "Un equipo desarrolla un microservicio en Java con Maven y Spring Boot y tiene que entregarlo a otro equipo que lo va a ejecutar en servidores con distintos sistemas operativos. Varias personas confunden qué hace el JDK y qué hace la JVM, y no tienen claro qué es lo que se entrega.",
+      "consignas": [
+        "Explicá la diferencia de roles entre el JDK, `javac` y la JVM, y cómo eso permite que el mismo programa corra en distintos sistemas operativos.",
+        "¿Qué es un archivo JAR y por qué simplifica la entrega? Relacionalo con la fase `package` de Maven.",
+        "Compará entregar la aplicación como JAR ejecutable con servidor embebido y como WAR en un contenedor servlet: ¿cuándo conviene cada una?"
+      ],
+      "criterios_minimos": [
+        "JDK: conjunto de herramientas para desarrollar (compilador, depurador, Javadoc, empaquetado)",
+        "javac convierte el código fuente en bytecode",
+        "bytecode independiente de la plataforma",
+        "JVM ejecuta el bytecode (interpreta, JIT, gestiona memoria)",
+        "JAR agrupa clases y recursos en un solo paquete",
+        "Maven: la fase package genera el JAR o WAR",
+        "JAR ejecutable con java -jar y servidor embebido; WAR para un contenedor servlet ya existente"
+      ],
+      "respuesta_modelo": "El JDK es el kit para desarrollar: incluye el compilador `javac`, la JVM, las bibliotecas de clases, herramientas como el depurador y Javadoc, y herramientas de empaquetamiento. `javac` transforma el código fuente en bytecode, un formato intermedio que no depende de la plataforma; la JVM, presente en cada sistema operativo, lo ejecuta (lo interpreta y lo optimiza, por ejemplo con JIT) y gestiona la memoria. Por eso el mismo programa corre en distintos sistemas sin recompilar.\n\nUn JAR agrupa múltiples clases y recursos en un solo paquete, lo que simplifica distribuir y ejecutar programas con varios archivos; en Maven, la fase `package` empaqueta el código compilado en un JAR o WAR según el tipo de proyecto. Con Spring Boot, el JAR ejecutable incluye las dependencias y el servidor embebido y se ejecuta con `java -jar`, sin instalar un servidor de aplicaciones; el WAR se despliega en un contenedor servlet (Tomcat, Jetty) y conviene cuando ese entorno ya existe y está configurado.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Portabilidad y JVM; Java Development Kit (componentes y herramientas de empaquetamiento)",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Introducción al lenguaje Java (Material de Estudio)",
+          "paginas": "pp. 3-6"
+        },
+        {
+          "unidad": "Anexo N° 3",
+          "tema": "Ciclo de vida: fase package",
+          "documento": "Programación III · Back End — Anexo N° 3: Maven",
+          "paginas": "p. 5"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Ejecución y despliegue de aplicaciones Spring Boot (JAR ejecutable y WAR)",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 10"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titulo": "Dependencias, versiones y fases: cómo Maven ordena un proyecto",
+      "tipo": "desarrollo",
+      "tema_principal": "Gestión de proyectos con Maven",
+      "unidad_tema_principal": "Anexo N°3 — Maven",
+      "temas_cruzados": [
+        "Dependencias y conflictos de versiones",
+        "Repositorios local y remoto",
+        "Ciclo de vida del proyecto",
+        "Pruebas unitarias en la construcción"
+      ],
+      "pregunta": "Dos proyectos Java comparten una biblioteca: el proyecto B necesita la biblioteca de A y, además, dos de sus dependencias piden versiones distintas de la misma librería. El equipo quiere que, cada vez que se construya el proyecto, se compile, se ejecuten las pruebas y se genere el paquete, sin descargar nada a mano.",
+      "consignas": [
+        "¿Cómo logra Maven que B use la biblioteca de A sin descargas manuales? Explicá el rol del `pom.xml`, de cómo se identifica una dependencia y de los repositorios local y remoto.",
+        "¿Qué ocurre cuando dos dependencias requieren versiones distintas de una misma librería y qué alternativas hay para resolverlo?",
+        "Explicá cómo el ciclo de vida ordena compilar, probar y empaquetar, y qué diferencia hay entre dejar el paquete en el repositorio local y publicarlo en un repositorio remoto."
+      ],
+      "criterios_minimos": [
+        "POM (pom.xml): archivo XML con la información del proyecto, dependencias y plugins",
+        "dependencia identificada por grupo, artefacto y versión",
+        "Maven la descarga del repositorio remoto (central) al local, automáticamente",
+        "resolución de conflictos: Maven elige la versión más adecuada y compatible",
+        "exclusiones (exclusion) para excluir una dependencia no deseada",
+        "fases: compile, test (ejecuta las pruebas), package",
+        "install: repositorio local; deploy: repositorio remoto o servidor"
+      ],
+      "respuesta_modelo": "El `pom.xml` (Project Object Model) es el archivo central: describe el proyecto, sus dependencias y sus plugins. Cada dependencia se identifica por grupo, artefacto y versión; Maven la busca en los repositorios configurados (por defecto el repositorio central, remoto), la descarga y la guarda en el repositorio local, desde donde se reutiliza. Así B declara la biblioteca de A en su POM y no hace descargas manuales.\n\nCuando dos dependencias piden versiones distintas de una misma librería, Maven aplica un sistema de resolución que elige automáticamente la versión más adecuada y compatible; si hace falta, se puede excluir una dependencia con la etiqueta `exclusion`. El ciclo de vida define fases en orden: `compile` genera los `.class`, `test` ejecuta las pruebas unitarias (con el plugin Surefire), `package` genera el JAR o WAR; `install` copia el paquete al repositorio local para usarlo en otros proyectos de la máquina y `deploy` lo copia al repositorio remoto o lo despliega en un servidor.",
+      "fuentes": [
+        {
+          "unidad": "Anexo N° 3",
+          "tema": "Conceptos básicos de Maven: POM, dependencias, repositorios",
+          "documento": "Programación III · Back End — Anexo N° 3: Maven",
+          "paginas": "p. 4"
+        },
+        {
+          "unidad": "Anexo N° 3",
+          "tema": "Ciclo de vida del proyecto",
+          "documento": "Programación III · Back End — Anexo N° 3: Maven",
+          "paginas": "p. 5"
+        },
+        {
+          "unidad": "Anexo N° 3",
+          "tema": "Gestión de dependencias: agregar, conflictos y exclusiones",
+          "documento": "Programación III · Back End — Anexo N° 3: Maven",
+          "paginas": "pp. 7-9"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titulo": "Elegir la colección correcta: por qué acá sí y acá no",
+      "tipo": "desarrollo",
+      "tema_principal": "Elección de estructuras de datos (Map, Set, List)",
+      "unidad_tema_principal": "Unidad Temática N°1 — Colecciones",
+      "temas_cruzados": [
+        "HashMap / TreeMap / LinkedHashMap",
+        "Concurrencia: ConcurrentHashMap",
+        "Tabla hash y eficiencia"
+      ],
+      "pregunta": "Tres sistemas necesitan guardar datos: (1) un registro de notas que se pueda recorrer ordenado por nombre de estudiante; (2) un inventario que recuerde el orden en que ingresaron los productos; (3) un servidor que atiende solicitudes simultáneas y comparte un mapa entre hilos. Además, en el sistema (1) se quiere evitar emails repetidos entre los estudiantes.",
+      "consignas": [
+        "¿Qué implementación de `Map` elegirías para cada sistema y por qué un `HashMap` común no alcanza en (1) y (2)?",
+        "Explicá cómo una tabla hash logra acceso rápido y qué se sacrifica a cambio frente a un `TreeMap`.",
+        "Para evitar emails repetidos, ¿usarías un `Set` o una `List`? Justificá y explicá qué diferencia hay en cómo se consultan."
+      ],
+      "criterios_minimos": [
+        "TreeMap: árbol, ordena por clave (orden natural o comparador)",
+        "LinkedHashMap: mantiene el orden de inserción",
+        "ConcurrentHashMap: thread-safe, varios bloqueos pequeños por segmento",
+        "HashMap: sin orden, función hash calcula la posición, muy rápido",
+        "TreeMap es más lento a cambio de mantener el orden",
+        "Set: sin duplicados, contains(), sin acceso por índice",
+        "List admite duplicados y acceso por posición"
+      ],
+      "respuesta_modelo": "Para (1) conviene un `TreeMap`, que ordena las claves por orden natural o por un comparador; para (2) un `LinkedHashMap`, que mantiene el orden de inserción; para (3) un `ConcurrentHashMap`, que permite operaciones concurrentes aplicando varios bloqueos pequeños a distintos segmentos en lugar de un bloqueo global. Un `HashMap` común no sirve en (1) ni en (2) porque no mantiene ningún orden.\n\nLa tabla hash usa una función hash que calcula la posición a partir de la clave, lo que da acceso muy rápido pero sin orden; el `TreeMap` usa un árbol, es más lento y a cambio ordena. Para evitar emails repetidos conviene un `Set`: no admite duplicados y se consulta con `contains()`, mientras que una `List` admite duplicados y se accede por posición.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Mapas: HashMap, TreeMap, LinkedHashMap, ConcurrentHashMap y Resumen",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Colecciones (Material de Estudio)",
+          "paginas": "pp. 10-16"
+        },
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Conjuntos (Set) y Listas",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Colecciones (Material de Estudio)",
+          "paginas": "pp. 7, 16-17"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titulo": "Arreglos o colecciones: tamaño fijo, crecimiento y concurrencia",
+      "tipo": "desarrollo",
+      "tema_principal": "Arreglos vs colecciones dinámicas",
+      "unidad_tema_principal": "Unidad Temática N°1 — Colecciones",
+      "temas_cruzados": [
+        "ArrayList y su redimensionamiento",
+        "Vector y sincronización",
+        "Arreglos multidimensionales"
+      ],
+      "pregunta": "Una aplicación de TA-TE-TI guarda su tablero en una estructura y, además, mantiene una lista de partidas jugadas que crece sin parar. Otro módulo, con varios hilos, comparte una lista que todos modifican.",
+      "consignas": [
+        "¿Para cuál de las dos primeras estructuras (tablero y partidas) conviene un arreglo y para cuál una colección dinámica? Justificalo con el problema del tamaño estático.",
+        "Explicá cómo crece un `ArrayList` por dentro y qué costo tiene cuando se llena.",
+        "Para la lista compartida entre hilos, compará `ArrayList` y `Vector` y explicá por qué usar siempre una estructura sincronizada no es gratis."
+      ],
+      "criterios_minimos": [
+        "arreglo: elementos del mismo tipo, contiguos, tamaño estático",
+        "tablero: arreglo bidimensional (tamaño fijo conocido)",
+        "tamaño chico: se llena; tamaño grande: desperdicia memoria",
+        "lista: tamaño dinámico (crece o disminuye)",
+        "ArrayList: arreglo subyacente que se redimensiona (crea uno más grande y copia)",
+        "Vector: sincronizado, seguro para hilos, incrementa su capacidad en una cantidad fija",
+        "Vector es más lento que ArrayList en aplicaciones no concurrentes"
+      ],
+      "respuesta_modelo": "El tablero tiene un tamaño fijo y conocido, y se representa naturalmente con un arreglo bidimensional (filas y columnas); en cambio la lista de partidas crece sin límite conocido, y ahí el tamaño estático del arreglo es un problema: si queda corto se llena y quedan datos afuera, y si se lo crea demasiado grande se desperdicia memoria. Por eso conviene una lista, que tiene tamaño dinámico.\n\n`ArrayList` se apoya en un arreglo subyacente que se redimensiona automáticamente: cuando está lleno, se crea un arreglo más grande y se copian todos los elementos, lo que tiene un costo (aumenta su capacidad en un 50%). Para la lista compartida entre hilos, `Vector` es sincronizado: evita condiciones de carrera, pero esa sincronización lo hace más lento que `ArrayList` en aplicaciones no concurrentes, así que sólo conviene cuando realmente hay hilos que comparten la estructura.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Arreglos (Array): tamaño estático, unidimensionales y multidimensionales",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Colecciones (Material de Estudio)",
+          "paginas": "pp. 3-6"
+        },
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Listas: ArrayList y Vector",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Colecciones (Material de Estudio)",
+          "paginas": "pp. 7-10"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "titulo": "Cambiar la implementación sin romper el programa",
+      "tipo": "desarrollo",
+      "tema_principal": "Polimorfismo e interfaces",
+      "unidad_tema_principal": "Anexo — POO y SOLID (pie de página: «Teórico U1»)",
+      "temas_cruzados": [
+        "Colecciones: ArrayList vs LinkedList",
+        "Clase abstracta vs interfaz",
+        "Inversión de dependencias"
+      ],
+      "pregunta": "Una aplicación de tareas pendientes declara su variable como `List`. Cuando el equipo detecta que se insertan y eliminan elementos al principio todo el tiempo, cambia la implementación de `ArrayList` a `LinkedList` sin modificar el resto del código. En otro módulo, la clase `Coche` crea internamente un `MotorGasolina` y no se puede cambiar el tipo de motor sin tocarla.",
+      "consignas": [
+        "Explicá cómo las interfaces y el polimorfismo hicieron posible el cambio en la lista, y por qué la decisión de ArrayList a LinkedList tiene sentido en este caso y no en uno de lecturas por índice.",
+        "Compará clase abstracta e interfaz: ¿cuándo elegirías cada una y por qué una clase puede implementar varias interfaces pero extender una sola clase?",
+        "¿Por qué el caso de `Coche` es un problema de diseño y qué tienen en común su solución y lo que pasó con la lista?"
+      ],
+      "criterios_minimos": [
+        "interfaz como contrato; List con varias implementaciones",
+        "polimorfismo: la variable es del tipo interfaz",
+        "ArrayList: arreglo interno, acceso por índice rápido, insertar al inicio lento",
+        "LinkedList: nodos enlazados, insertar/eliminar rápido, acceso lento",
+        "clase abstracta: estado y comportamiento por defecto (es-un); interfaz: capacidad",
+        "herencia simple pero varias interfaces",
+        "inversión de dependencias: depender de una abstracción (Motor), no de una clase concreta"
+      ],
+      "respuesta_modelo": "`List` es una interfaz: un contrato que ArrayList y LinkedList cumplen. Como el código usa la variable del tipo interfaz, el polimorfismo hace que se ejecute la versión de cada método del objeto real, y la implementación se cambia sin tocar el resto. ArrayList se apoya en un arreglo (acceso por índice muy rápido, pero insertar o borrar al inicio mueve elementos); LinkedList usa nodos enlazados (insertar y eliminar es rápido, llegar a una posición exige recorrer). Por eso el cambio conviene con muchas inserciones al inicio y no en una app que lee por índice.\n\nLa clase abstracta puede aportar atributos y comportamiento por defecto y se usa cuando hay una relación «es-un»; la interfaz define sólo una capacidad sin forzar jerarquía, y una clase puede implementar varias pero extender una sola. `Coche` viola la inversión de dependencias: depende de una clase concreta. Si depende de una interfaz `Motor` y la recibe desde afuera, se puede cambiar de motor sin modificarla; es la misma idea que con `List`: el código de alto nivel depende de una abstracción y no de la implementación.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Polimorfismo e Interfaces; diferencia entre clase abstracta e interfaz",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 10-15"
+        },
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Listas: ArrayList, LinkedList y comparación",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Colecciones (Material de Estudio)",
+          "paginas": "pp. 7-10"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Inversión de Dependencias",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 24-26"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "titulo": "Proteger el estado de un objeto: encapsulamiento, abstracción y pruebas",
+      "tipo": "desarrollo",
+      "tema_principal": "Encapsulamiento",
+      "unidad_tema_principal": "Anexo — POO y SOLID (pie de página: «Teórico U1»)",
+      "temas_cruzados": [
+        "Abstracción y clases abstractas",
+        "Herencia y acceso protected",
+        "Pruebas de métodos privados con Reflection"
+      ],
+      "pregunta": "En un sistema, la clase `Persona` tiene sus atributos públicos y alguien le asigna una edad negativa. Por otro lado, el equipo modela distintas figuras geométricas que deben poder calcular su área, y quiere probar directamente una validación `private` usando Reflection.",
+      "consignas": [
+        "Explicá cómo el encapsulamiento resuelve el problema de la edad negativa y qué ventaja trae para poder cambiar la implementación interna de una clase.",
+        "Diferenciá encapsulamiento de abstracción usando el caso de las figuras: ¿qué aporta una clase abstracta con un método `area()`?",
+        "¿Por qué probar un método privado con Reflection entra en tensión con el encapsulamiento y cuándo se justificaría?"
+      ],
+      "criterios_minimos": [
+        "atributos privados con getters y setters públicos",
+        "el setter valida: integridad del objeto",
+        "oculta el «cómo» y expone el «qué» (interfaz pública estable)",
+        "se puede cambiar la implementación interna sin afectar a otros componentes",
+        "abstracción: modelar lo esencial e ignorar lo irrelevante",
+        "clase abstracta: no se instancia; obliga a las subclases a definir area()",
+        "Reflection rompe el encapsulamiento: mala práctica, usar con precaución si no hay alternativa"
+      ],
+      "respuesta_modelo": "El encapsulamiento agrupa los datos y los métodos que operan sobre ellos y oculta los detalles internos: los atributos se declaran privados y se accede a ellos con métodos públicos (getters y setters), de modo que el setter pueda validar y rechazar una edad negativa, preservando la integridad del objeto. Además, mientras la interfaz pública se mantenga, se puede cambiar la implementación interna sin afectar a otros componentes: se oculta el «cómo» y se expone sólo el «qué».\n\nLa abstracción es otra idea: consiste en enfocarse en las características esenciales de algo e ignorar lo irrelevante. Una clase abstracta `Figura` con un método abstracto `area()` expresa que toda figura debe poder calcular su área, sin decir cómo; no se puede instanciar y obliga a cada subclase a implementarlo. Probar un método privado con Reflection (cambiando su accesibilidad sólo para esa ejecución) rompe el encapsulamiento y puede generar problemas de mantenimiento, por lo que se considera mala práctica y sólo se justifica cuando no hay otra alternativa para la prueba unitaria.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Encapsulamiento y Abstracción (clases abstractas)",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 4-8"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Herencia: acceso protected",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 8-9"
+        },
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "Pruebas en métodos privados y Reflection",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 21-22"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "titulo": "Responsabilidad Única y Abierto/Cerrado: cuándo una clase hace demasiado",
+      "tipo": "desarrollo",
+      "tema_principal": "Principios SOLID: Responsabilidad Única y Abierto/Cerrado",
+      "unidad_tema_principal": "Anexo — POO y SOLID (pie de página: «Teórico U1»)",
+      "temas_cruzados": [
+        "Polimorfismo e interfaces",
+        "Cohesión",
+        "Herencia"
+      ],
+      "pregunta": "Un sistema de reportes tiene una clase `Reporte` que calcula los datos y además los imprime por pantalla. Otra parte del sistema calcula el área de figuras con una cadena de `if/else if` por tipo y hay que modificarla cada vez que se agrega una figura. Ahora piden que el reporte también se pueda imprimir en un archivo.",
+      "consignas": [
+        "¿Qué principio viola cada caso y qué señales permiten detectarlo?",
+        "¿Cómo corregirías el caso de las figuras y por qué el polimorfismo es la clave?",
+        "Explicá cómo cambia el esfuerzo de agregar la impresión en archivo antes y después de corregir `Reporte`."
+      ],
+      "criterios_minimos": [
+        "Responsabilidad Única: una sola razón para cambiar",
+        "señal: describir la clase con muchas «y» (calcula X y muestra Y y valida Z)",
+        "separar cálculo (generación) de presentación (impresión)",
+        "Abierto/Cerrado: abierto a extensión, cerrado a modificación",
+        "evitar cadenas de if por tipo; clase base o interfaz Figura con area()",
+        "una subclase por figura: se agrega sin tocar el código existente",
+        "cohesión y menos riesgo de efectos colaterales"
+      ],
+      "respuesta_modelo": "`Reporte` viola Responsabilidad Única: tiene dos razones para cambiar (la forma de calcular y la forma de presentar). Una señal es que, al describirla, aparecen muchas «y» (calcula esto y muestra aquello). La cadena de `if/else if` viola Abierto/Cerrado: cada figura nueva obliga a modificar código ya escrito y probado, con riesgo de errores. Se corrige con una clase base o interfaz `Figura` que define `area()` y una subclase por cada figura: agregar un triángulo sólo requiere crear una nueva clase, sin tocar el código existente, y el cálculo trabaja con el tipo `Figura` (polimorfismo).\n\nCon `Reporte` sin corregir, agregar la salida a archivo obliga a modificar una clase que mezcla cálculo e impresión, arriesgando romper lo que ya funciona. Una vez separada en un generador de datos y una impresora, se agrega otra impresora (o método) sin tocar la generación del contenido: cada clase tiene su razón de cambio independiente, mayor cohesión y menos efectos colaterales.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Responsabilidad Única",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 16-17"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio Abierto/Cerrado",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 18-19"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Polimorfismo e interfaces",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 10-15"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "titulo": "Encontrá los errores de diseño en este diagrama de clases",
+      "tipo": "diagrama-error",
+      "tema_principal": "Principios SOLID: Liskov, Segregación de Interfaces e Inversión de Dependencias",
+      "unidad_tema_principal": "Anexo — POO y SOLID (pie de página: «Teórico U1»)",
+      "temas_cruzados": [
+        "Herencia y composición",
+        "Interfaces",
+        "Polimorfismo",
+        "Acoplamiento"
+      ],
+      "pregunta": "Un equipo presenta este diagrama de clases de un sistema. Cada pieza parece razonable por separado, pero hay decisiones de diseño que violan principios SOLID y generarán problemas cuando el sistema cambie.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá qué principio viola cada uno y por qué.",
+        "¿Cómo corregirías cada uno?",
+        "¿Qué idea de diseño tienen en común las tres correcciones?"
+      ],
+      "diagrama": {
+        "titulo": "Diseño de clases a revisar",
+        "nodos": [
+          {
+            "id": "coche",
+            "label": "Coche",
+            "col": 0,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "mgas",
+            "label": "MotorGasolina",
+            "col": 1,
+            "row": 0,
+            "tipo": "otro",
+            "error": true
+          },
+          {
+            "id": "cua",
+            "label": "Cuadrado",
+            "col": 0,
+            "row": 2,
+            "tipo": "servicio"
+          },
+          {
+            "id": "rec",
+            "label": "Rectangulo",
+            "col": 1,
+            "row": 2,
+            "tipo": "servicio"
+          },
+          {
+            "id": "cal",
+            "label": "Código que calcula áreas",
+            "col": 2,
+            "row": 2,
+            "tipo": "cliente"
+          },
+          {
+            "id": "ave",
+            "label": "Ave (volar, nadar, caminar)",
+            "col": 3,
+            "row": 1,
+            "tipo": "proxy"
+          },
+          {
+            "id": "agu",
+            "label": "Águila",
+            "col": 4,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "pin",
+            "label": "Pingüino",
+            "col": 4,
+            "row": 2,
+            "tipo": "servicio"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "coche",
+            "a": "mgas",
+            "label": "crea",
+            "error": true
+          },
+          {
+            "de": "cua",
+            "a": "rec",
+            "label": "hereda",
+            "error": true
+          },
+          {
+            "de": "cal",
+            "a": "rec",
+            "label": "usa"
+          },
+          {
+            "de": "agu",
+            "a": "ave",
+            "label": "implem."
+          },
+          {
+            "de": "pin",
+            "a": "ave",
+            "label": "implem.",
+            "error": true
+          }
+        ],
+        "errores": [
+          "`Coche` crea y depende directamente de `MotorGasolina` (una clase concreta): viola Inversión de Dependencias; para usar otro motor habría que modificar `Coche`. Debe depender de una abstracción (`Motor`) que se le entregue desde afuera.",
+          "`Cuadrado` hereda de `Rectangulo`: viola Sustitución de Liskov; al fijar el alto de un cuadrado cambia también el ancho, y el código que asumía ancho y alto independientes obtiene resultados distintos (área 16 en lugar de 20). No es un subtipo válido.",
+          "`Pingüino` implementa la interfaz grande `Ave` y queda obligado a implementar `volar()`: viola Segregación de Interfaces; conviene interfaces pequeñas por capacidad (Volador, Nadador, Caminador)."
+        ]
+      },
+      "criterios_minimos": [
+        "Inversión de Dependencias: depender de abstracciones, no de clases concretas",
+        "inyección de dependencias (el motor se entrega desde afuera)",
+        "Liskov: la subclase debe poder reemplazar a la base sin romper el contrato",
+        "ejemplo Cuadrado/Rectángulo: setAlto cambia el ancho (16 vs 20)",
+        "Segregación de Interfaces: interfaces pequeñas y específicas",
+        "dividir Ave en Volador, Nadador y Caminador",
+        "idea común: diseñar contratos/abstracciones bien pensados; relación es-un real; preferir composición e interfaces"
+      ],
+      "respuesta_modelo": "Hay tres fallos. (1) `Coche` crea un `MotorGasolina`: viola Inversión de Dependencias, porque un módulo de alto nivel depende de una clase concreta; para usar un motor eléctrico habría que modificar `Coche`. (2) `Cuadrado` extiende `Rectangulo`: viola Liskov, porque al fijar el alto también cambia el ancho y el código que esperaba un rectángulo obtiene un área distinta (16 en lugar de 20). (3) `Pingüino` implementa `Ave` y debe dar una implementación de `volar()` que no tiene sentido: viola Segregación de Interfaces.\n\nSe corrige haciendo que `Coche` dependa de una interfaz `Motor` recibida por constructor (inyección de dependencias); reorganizando la jerarquía para que no haya herencia entre Cuadrado y Rectángulo (la herencia vale sólo ante una relación «es-un» sin excepciones de comportamiento, y se prefiere composición e interfaces); y dividiendo `Ave` en interfaces chicas que cada clase combina según lo que necesite. Lo común es diseñar contratos y abstracciones que las clases puedan cumplir sin sorpresas, para que el sistema cambie sin romperse.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Sustitución de Liskov",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 20-22"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Segregación de Interfaces",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 22-24"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Inversión de Dependencias",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 24-26"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Conclusión: preferir composición e interfaces múltiples",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "p. 29"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "titulo": "Probar sin depender de lo externo: mocks, diseño y Spring Boot",
+      "tipo": "desarrollo",
+      "tema_principal": "Pruebas unitarias con mocks (Mockito)",
+      "unidad_tema_principal": "Unidad N°2 — Testing (Anexo)",
+      "temas_cruzados": [
+        "Tipos de testing",
+        "Inversión de dependencias",
+        "Pruebas en Spring Boot"
+      ],
+      "pregunta": "Una clase `NotificadorDePedidos` usa un `EmailService` para avisarle al cliente que su pedido salió. El equipo quiere probar su lógica sin enviar mails reales ni depender del servicio externo. Más adelante la clase pasa a formar parte de una aplicación Spring Boot con controladores y base de datos.",
+      "consignas": [
+        "Explicá qué es un mock, compará mock con spy y describí el flujo de una prueba con Mockito (crear, definir comportamiento, verificar).",
+        "¿Por qué el diseño que depende de abstracciones y recibe sus dependencias desde afuera facilita estas pruebas?",
+        "Compará esta prueba unitaria con las pruebas de integración dentro de la aplicación Spring Boot: ¿qué verifica cada una y cuándo conviene usar cada tipo?"
+      ],
+      "criterios_minimos": [
+        "mock: objeto simulado de una dependencia externa para aislar lo que se prueba",
+        "spy: parte de un objeto real y conserva su comportamiento",
+        "when()/thenReturn() definen el comportamiento; verify() comprueba la llamada",
+        "inversión de dependencias: depender de abstracciones, poder pasar un mock",
+        "unitaria: unidad aislada; integración: interacción entre unidades",
+        "Spring Boot: @SpringBootTest carga el contexto; @MockBean simula componentes"
+      ],
+      "respuesta_modelo": "Un mock es un objeto simulado que reemplaza una dependencia externa (aquí `EmailService`) para aislar lo que se prueba; el spy, en cambio, se crea a partir de un objeto real y mantiene su comportamiento original. El flujo con Mockito es: crear el mock (`mock()` o `@Mock`), definir qué devuelve o lanza (`when()`, `thenReturn()`, `thenThrow()`) y verificar con `verify()` que se llamó al método esperado.\n\nSi la clase depende de una abstracción y recibe sus dependencias desde afuera (inversión de dependencias), se le puede entregar un mock en lugar de la implementación real, y `@InjectMocks` las inyecta en la clase probada. La prueba unitaria verifica una unidad aislada y es rápida; las pruebas de integración de Spring Boot verifican la interacción entre componentes con el contexto cargado (`@SpringBootTest`), donde se puede seguir simulando partes externas con `@MockBean`. Conviene la unitaria para la lógica de la clase y la de integración para comprobar que las piezas funcionan juntas.",
+      "fuentes": [
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "Mockito: mock, spy, @InjectMocks, when(), thenReturn(), verify()",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 14-21"
+        },
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "Tipos de testing y Tests unitarios",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 3-6"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Inversión de Dependencias",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 24-26"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Pruebas unitarias y de integración en Spring Boot",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 16-17"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "titulo": "Un conjunto de pruebas lento y frágil: qué falla y cómo ordenarlo",
+      "tipo": "desarrollo",
+      "tema_principal": "Estrategia de pruebas y características de una buena prueba",
+      "unidad_tema_principal": "Unidad N°2 — Testing (Anexo)",
+      "temas_cruzados": [
+        "JUnit: preparación y limpieza del estado",
+        "Tipos de testing",
+        "Pruebas de regresión",
+        "Maven: fase test"
+      ],
+      "pregunta": "Un equipo tiene cientos de pruebas que tardan mucho, algunas dependen del resultado de otras y a veces fallan sin que el código haya cambiado. Además, cada vez que modifican algo temen romper funciones que ya andaban.",
+      "consignas": [
+        "¿Qué características de una buena prueba se están incumpliendo y qué consecuencias tiene cada una?",
+        "Explicá cómo ayuda JUnit a ordenar la ejecución: preparar y limpiar el estado antes y después de cada prueba frente a hacerlo una sola vez para toda la clase, y agrupar o deshabilitar pruebas.",
+        "¿Qué papel cumplen las pruebas de regresión y cómo se combinan los distintos tipos de prueba en el proceso de desarrollo, incluida la fase de pruebas de Maven?"
+      ],
+      "criterios_minimos": [
+        "repetibilidad: mismos resultados cada vez",
+        "independencia: no depender de otras pruebas (facilita hallar la causa raíz)",
+        "precisión, cobertura, facilidad de mantenimiento, claridad",
+        "@BeforeEach/@AfterEach: antes y después de cada prueba",
+        "@BeforeAll/@AfterAll: una sola vez para toda la clase",
+        "@Tag para agrupar (por ejemplo rápidas y lentas) y @Disabled para deshabilitar temporalmente",
+        "regresión: verificar que los cambios no rompieron lo ya probado",
+        "combinar unitarias, de integración, de sistema y de aceptación; Maven ejecuta las pruebas en la fase test"
+      ],
+      "respuesta_modelo": "Se incumplen la repetibilidad (una prueba debe dar el mismo resultado cada vez que se ejecuta; si falla de forma intermitente deja de ser confiable) y la independencia (si una prueba depende de otras, se vuelve difícil detectar la causa raíz del error). También cuentan la facilidad de mantenimiento y la claridad: pruebas difíciles de entender o modificar se abandonan.\n\nJUnit ofrece `@BeforeEach` y `@AfterEach` para preparar y limpiar el estado antes y después de cada prueba (cada una arranca en un estado predecible), mientras que `@BeforeAll` y `@AfterAll` se ejecutan una sola vez para inicializar y liberar recursos comunes a toda la clase. Con `@Tag` se agrupan pruebas (por ejemplo «fast» y «slow») para ejecutar sólo un subconjunto, y con `@Disabled` se deshabilita una prueba temporalmente sin borrarla. Las pruebas de regresión verifican que los cambios no afectaron lo que ya funcionaba y se ejecutan durante todo el desarrollo; conviene combinar distintos tipos (unitarias frecuentes, de integración, de sistema y de aceptación), y Maven las ejecuta automáticamente en la fase `test` de la construcción.",
+      "fuentes": [
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "Tipos de testing y características de una buena prueba",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 3-5"
+        },
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "JUnit: @BeforeEach, @AfterEach, @BeforeAll, @AfterAll, @Tag, @Disabled",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 10-12"
+        },
+        {
+          "unidad": "Anexo N° 3",
+          "tema": "Ciclo de vida: fase test",
+          "documento": "Programación III · Back End — Anexo N° 3: Maven",
+          "paginas": "p. 5"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "titulo": "Un catálogo que crece: eficiencia de búsqueda y de detección de duplicados",
+      "tipo": "desarrollo",
+      "tema_principal": "Complejidad de algoritmos (Big O)",
+      "unidad_tema_principal": "Unidad N°3 — Algoritmos",
+      "temas_cruzados": [
+        "Búsqueda lineal vs binaria",
+        "HashSet y tabla hash",
+        "Tiempo vs memoria"
+      ],
+      "pregunta": "Un catálogo de productos pasa de cientos a cientos de miles de ítems. La versión inicial busca un producto por código recorriendo un arreglo de principio a fin y detecta códigos repetidos con dos `for` anidados; con el crecimiento, el sistema se vuelve cada vez más lento.",
+      "consignas": [
+        "Explicá qué describe la notación Big O y por qué una solución que anda bien con pocos datos puede volverse inviable al crecer; usá la búsqueda lineal (mejor, peor y caso promedio) como ejemplo.",
+        "Compará búsqueda lineal y binaria: eficiencia y condición que necesita la binaria, y qué pasaría con los datos del catálogo.",
+        "Para detectar códigos repetidos, compará los dos `for` anidados con un `HashSet`: complejidad y costo en memoria."
+      ],
+      "criterios_minimos": [
+        "Big O: cómo crece el costo al aumentar n (no mide segundos)",
+        "lineal: mejor O(1), peor O(n), promedio O(n)",
+        "binaria: O(log n), divide a la mitad",
+        "binaria requiere datos ordenados",
+        "doble for: O(n²)",
+        "HashSet: O(n) en tiempo, usa memoria extra; contains() O(1) en promedio"
+      ],
+      "respuesta_modelo": "Big O expresa el límite superior de cómo crece el tiempo de un algoritmo cuando crece `n`, ignorando constantes. Un algoritmo puede andar bien con 10 elementos y volverse inviable con miles porque su costo crece con `n` (O(n)) o con `n²`. En la búsqueda lineal el mejor caso es O(1) (el producto está primero), el peor O(n) (está al final o no está) y el promedio también O(n).\n\nLa búsqueda binaria divide el espacio de búsqueda a la mitad en cada paso, O(log n), mucho más eficiente en listas grandes, pero sólo funciona con datos ordenados: el catálogo tendría que estar ordenado por código. Para los repetidos, los dos `for` son O(n²) y repiten comparaciones; con un `HashSet` se logra O(n) porque `contains()` es O(1) en promedio, a costa de usar memoria extra.",
+      "fuentes": [
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Complejidad temporal, mejor/peor/promedio caso y Notación Big O",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 7-12"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Búsqueda lineal vs búsqueda binaria",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 20-23"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Algoritmos mal diseñados: estructuras adecuadas y bucles anidados",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 15-19"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "titulo": "Ordenar, buscar y recorrer 100 mil clientes sin que el sistema se arrastre",
+      "tipo": "desarrollo",
+      "tema_principal": "Algoritmos de ordenamiento y su eficiencia",
+      "unidad_tema_principal": "Unidad N°3 — Algoritmos",
+      "temas_cruzados": [
+        "Bubble sort vs Merge sort",
+        "Divide and Conquer",
+        "Búsqueda binaria",
+        "Recorridos innecesarios"
+      ],
+      "pregunta": "Una empresa tiene 100 mil clientes y necesita mostrar los activos ordenados por nombre y permitir buscar uno. La primera versión filtra los activos armando una lista y los muestra en un segundo recorrido, los ordena con burbuja (bubble sort) y busca con búsqueda lineal.",
+      "consignas": [
+        "Señalá los problemas de eficiencia de cada etapa (filtrado, ordenamiento, búsqueda) y su complejidad.",
+        "¿Qué algoritmo de ordenamiento propondrías en lugar de burbuja y qué estrategia de diseño aplica?",
+        "Una vez ordenada la lista, ¿cómo cambiaría la búsqueda y qué condición se cumple ahora?"
+      ],
+      "criterios_minimos": [
+        "dos recorridos y una lista intermedia: iteraciones y memoria innecesarias; alcanza un solo recorrido",
+        "bubble sort: simple pero poco eficiente, O(n²)",
+        "merge sort: O(n log n), basado en divide and conquer",
+        "divide and conquer: dividir, resolver subproblemas y combinar",
+        "búsqueda lineal: O(n)",
+        "búsqueda binaria: O(log n), requiere datos ordenados",
+        "ordenar tiene un costo (O(n log n)) que hay que considerar"
+      ],
+      "respuesta_modelo": "El filtrado hace dos recorridos completos y crea una lista intermedia sólo para mostrar los resultados: se puede resolver en un único recorrido, sin la lista extra. El ordenamiento burbuja es simple pero poco eficiente, O(n²): con 100 mil clientes la cantidad de operaciones es enorme. La búsqueda lineal es O(n): en el peor caso recorre todos los clientes.\n\nEn lugar de burbuja conviene Merge Sort, O(n log n), basado en divide and conquer: divide el problema en subproblemas más pequeños, los resuelve y combina las soluciones. Una vez que la lista está ordenada se puede usar búsqueda binaria, que divide el espacio de búsqueda a la mitad en cada paso, O(log n) (unos 20 pasos para un millón de elementos); la condición es justamente que los datos estén ordenados, y hay que tener en cuenta que ordenar tiene su propio costo.",
+      "fuentes": [
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Clasificación de algoritmos: ordenamiento (bubble sort, merge sort) y eficiencia esperada",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 3-6"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Algoritmos mal diseñados: recorridos innecesarios",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 16-17"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Búsqueda lineal vs binaria",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 20-23"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Estrategias: Divide and Conquer",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 28-29"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "titulo": "Fibonacci: cuándo la recursión se vuelve un problema",
+      "tipo": "desarrollo",
+      "tema_principal": "Recursión vs programación dinámica",
+      "unidad_tema_principal": "Unidad N°3 — Algoritmos",
+      "temas_cruzados": [
+        "Complejidad exponencial",
+        "Algoritmos iterativos",
+        "Estrategias: Divide and Conquer y Backtracking"
+      ],
+      "pregunta": "Un alumno calcula Fibonacci con la definición recursiva y con n = 40 el programa casi no responde; otro lo resuelve con un bucle y responde al instante. En la misma materia se usa búsqueda binaria en un diccionario ordenado y se menciona resolver un Sudoku.",
+      "consignas": [
+        "Explicá por qué la versión recursiva es tan costosa aunque sea clara y natural, y qué tiene de distinto la versión iterativa.",
+        "Explicá qué es programación dinámica y diferenciá la forma top-down de la bottom-up.",
+        "¿Qué estrategia usarías para buscar en el diccionario ordenado y cuál para el Sudoku? Explicá en qué consiste cada una."
+      ],
+      "criterios_minimos": [
+        "se repiten cálculos (árbol de llamadas)",
+        "complejidad exponencial O(2^n)",
+        "iterativa bottom-up: O(n), sin pila de llamadas",
+        "memoización: guardar resultados ya calculados",
+        "top-down: recursión + memoización; bottom-up: iterativa",
+        "Divide and Conquer: dividir, resolver, combinar (búsqueda binaria)",
+        "Backtracking: construir paso a paso y retroceder (Sudoku)"
+      ],
+      "respuesta_modelo": "La definición recursiva `fibonacci(n-1) + fibonacci(n-2)` genera un árbol de llamadas donde se repiten los mismos cálculos, y la cantidad de llamadas crece exponencialmente, O(2^n). La versión iterativa recorre una sola vez con un bucle y dos variables: O(n) y sin pila de llamadas. La recursión es natural y clara, pero puede costar mucho si no se optimiza.\n\nLa programación dinámica evita la repetición guardando los resultados ya calculados (memoización); puede ser top-down (recursión más memoización) o bottom-up (iterativa). Para el diccionario ordenado corresponde Divide and Conquer (se divide el problema a la mitad cada vez, como en la búsqueda binaria); para el Sudoku, Backtracking: se construye la solución paso a paso y se retrocede cuando no se puede continuar.",
+      "fuentes": [
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Análisis del algoritmo de Fibonacci: recursividad vs iterativos y programación dinámica",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 24-28"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Clasificación de algoritmos según su forma de operar (iterativos y recursivos)",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 4-5"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Estrategias de resolución de problemas",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 28-29"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "titulo": "Misma aplicación, distintos entornos: configuración, despliegue y monitoreo",
+      "tipo": "desarrollo",
+      "tema_principal": "Configuración y despliegue de aplicaciones Spring Boot",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Propiedades externas y precedencia",
+        "JAR ejecutable vs WAR",
+        "Spring Boot Actuator",
+        "Despliegue en la nube"
+      ],
+      "pregunta": "Un microservicio Spring Boot corre en desarrollo contra una base local y en producción contra otra, con distintas URLs de servicios externos. Hoy cada cambio de entorno obliga a recompilar. Además, el equipo quiere saber si la aplicación está sana una vez desplegada.",
+      "consignas": [
+        "¿Por qué conviene externalizar la configuración y cómo permite Spring Boot resolver el problema sin recompilar (fuentes y precedencia)?",
+        "Compará desplegar como JAR ejecutable con servidor embebido y como WAR en un contenedor servlet: ¿en qué contexto elegirías cada uno?",
+        "¿Qué aporta Actuator y cómo se relaciona con ejecutar la aplicación en plataformas de nube?"
+      ],
+      "criterios_minimos": [
+        "configuración externa: ajustar el comportamiento sin modificar el código ni recompilar",
+        "fuentes: application.properties / YAML, variables de entorno, argumentos de línea de comandos",
+        "jerarquía de precedencia entre fuentes: personalizar por entorno",
+        "JAR ejecutable: java -jar, servidor embebido, sin instalar servidor externo",
+        "WAR: contenedor servlet (Tomcat, Jetty) cuando el entorno ya tiene servidor de aplicaciones",
+        "nube: AWS, Azure, Google Cloud Platform",
+        "Actuator: endpoints y métricas para supervisar estado y rendimiento"
+      ],
+      "respuesta_modelo": "Externalizar la configuración permite ajustar el comportamiento de la aplicación sin tocar el código fuente: las propiedades (base de datos, URLs, servidor) se toman de archivos `application.properties` o YAML, variables de entorno o argumentos de línea de comandos, y existe una jerarquía de precedencia que decide qué valor se aplica si hay varias fuentes. De ese modo cada entorno usa su propia configuración sin recompilar.\n\nEl JAR ejecutable incluye las dependencias y el servidor embebido y se ejecuta con `java -jar`, sin instalar un servidor de aplicaciones; el WAR se despliega en un contenedor servlet como Tomcat o Jetty y conviene cuando el entorno ya cuenta con uno configurado. Spring Boot también se ejecuta en plataformas de nube (AWS, Azure, Google Cloud). Spring Boot Actuator agrega endpoints y métricas para supervisar la salud y el rendimiento de la aplicación y realizar tareas de administración una vez desplegada.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Configuración de propiedades",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 9-10"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Ejecución y despliegue de aplicaciones Spring Boot (JAR, WAR, nube, Actuator)",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 10"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "titulo": "Guardar pedidos y evitar pisadas: JPA, relaciones y concurrencia",
+      "tipo": "desarrollo",
+      "tema_principal": "Persistencia con Spring Data JPA",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Spring JDBC",
+        "Mapeo de entidades y relaciones",
+        "Transacciones y control de versión"
+      ],
+      "pregunta": "Un microservicio de pedidos guarda cada pedido con sus ítems, y cada producto pertenece a varias categorías. Dos operadores editan el mismo pedido a la vez y uno pisa los cambios del otro. El equipo duda entre usar JPA o escribir las consultas con JDBC.",
+      "consignas": [
+        "Compará Spring Data JPA con Spring JDBC: nivel de abstracción, esfuerzo de desarrollo y cuándo elegirías cada una.",
+        "¿Cómo modelarías las relaciones pedido-ítems y producto-categorías y qué diferencia hay entre una relación uno a muchos y una muchos a muchos?",
+        "¿Cómo se protege la consistencia de los datos cuando varios usuarios modifican lo mismo y por qué funciona?"
+      ],
+      "criterios_minimos": [
+        "JPA: capa de abstracción; mapea entidades a tablas; repositorios sin escribir SQL",
+        "JDBC: JdbcTemplate con consultas SQL, más directo",
+        "uno a muchos: un pedido tiene una colección de ítems (OneToMany / ManyToOne)",
+        "muchos a muchos: tabla de unión (ManyToMany, JoinTable)",
+        "@Transactional: ejecuta dentro de una transacción para integridad y consistencia",
+        "@Version: control de concurrencia (versión de la entidad)"
+      ],
+      "respuesta_modelo": "Spring Data JPA es una capa de abstracción sobre JPA: se mapean clases como entidades (`@Entity`) a tablas y se definen repositorios (interfaces que extienden `JpaRepository`) cuyas operaciones CRUD se implementan automáticamente, sin escribir SQL a mano. Spring JDBC trabaja más cerca de la base: clases como `JdbcTemplate` ejecutan consultas SQL escritas por el equipo. JPA reduce el código y el esfuerzo; JDBC da control directo de las consultas.\n\nUn pedido con sus ítems es una relación uno a muchos (`@OneToMany` / `@ManyToOne`, con `@JoinColumn` para la clave extranjera), mientras que producto y categorías es muchos a muchos (`@ManyToMany`), que requiere una tabla de unión (`@JoinTable`). Para la edición simultánea, `@Transactional` ejecuta las operaciones dentro de una transacción (integridad y consistencia) y `@Version` marca la versión de la entidad para controlar la concurrencia y garantizar la consistencia de los datos cuando varios usuarios la modifican.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Manipulación de datos con Spring Data JPA y con Spring JDBC",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 13-14"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotaciones de base de datos: relaciones, @JoinTable, @Version",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 21-22"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotación @Transactional",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 20"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "titulo": "Una API REST mal diseñada: qué falla y por qué importa",
+      "tipo": "desarrollo",
+      "tema_principal": "Diseño de APIs RESTful",
+      "unidad_tema_principal": "Anexo — Guía práctica APIs RESTful",
+      "temas_cruzados": [
+        "Códigos de estado HTTP",
+        "Paginación y versionado",
+        "Documentación con OpenAPI/Swagger"
+      ],
+      "pregunta": "Un microservicio expone rutas como `/getUser` y `/createOrder`, siempre responde `200` (incluso cuando hay un error, que escribe en el texto), devuelve miles de pedidos en una sola respuesta y un día cambió el formato de su respuesta sin avisar, rompiendo a sus clientes.",
+      "consignas": [
+        "Explicá por qué las rutas con verbos y el uso de `200` para todo son un problema, y cómo se rediseñaría la API con recursos y verbos HTTP.",
+        "Explicá por qué devolver miles de pedidos juntos es un problema y qué se hace para evitarlo.",
+        "¿Cuándo corresponde crear una nueva versión de una API y por qué sirve documentarla con una herramienta como OpenAPI/Swagger cuando otros equipos la consumen?"
+      ],
+      "criterios_minimos": [
+        "sustantivos en plural, sin verbos en la URL (/users, /orders)",
+        "la acción la da el verbo HTTP (GET, POST, PUT, PATCH, DELETE)",
+        "los códigos de estado permiten que el cliente automatice el manejo de errores (201, 404, 400, 500)",
+        "paginación con limit y offset: rendimiento y memoria",
+        "versionar en la URL (/api/v1) ante cambios incompatibles (breaking changes)",
+        "OpenAPI/Swagger: documentación interactiva de los endpoints"
+      ],
+      "respuesta_modelo": "Las rutas deben usar sustantivos en plural y sin verbos (`/users`, `/orders`): la acción la indica el verbo HTTP (GET obtiene, POST crea, PUT reemplaza, PATCH actualiza parcialmente, DELETE elimina). Responder siempre `200` obliga a los clientes a leer el texto para saber si hubo error; los códigos de estado (201 al crear, 404 si no existe, 400 si los datos son inválidos, 500 ante un fallo del servidor) permiten automatizar el manejo y depurar con facilidad.\n\nDevolver miles de pedidos juntos no es eficiente ni escalable: la paginación (por ejemplo con `limit` y `offset`) mejora el rendimiento y reduce el uso de memoria. Cuando hay un cambio incompatible (como el formato de la respuesta) hay que publicar una nueva versión en la URL, por ejemplo `/api/v1/users`, para no romper a los clientes existentes. La documentación con OpenAPI/Swagger describe endpoints, parámetros y respuestas y ofrece una interfaz interactiva, lo que reduce la dependencia del equipo que desarrolla cuando otros consumen la API.",
+      "fuentes": [
+        {
+          "unidad": "Anexo",
+          "tema": "Recursos y naming, verbos HTTP y códigos de estado",
+          "documento": "Programación III · Back End — Anexo: Guía práctica APIs RESTful",
+          "paginas": "pp. 3-5"
+        },
+        {
+          "unidad": "Anexo",
+          "tema": "Versionado, paginación y documentación de la API",
+          "documento": "Programación III · Back End — Anexo: Guía práctica APIs RESTful",
+          "paginas": "pp. 6-9"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Documentación de API con Swagger",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 12"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "titulo": "Migrar un monolito paso a paso: patrones y antipatrones",
+      "tipo": "desarrollo",
+      "tema_principal": "Migración de un monolito a microservicios",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Patrón Strangler",
+        "Descubrimiento de servicios",
+        "Patrón adaptador",
+        "Entidades y agregados",
+        "Antipatrones"
+      ],
+      "pregunta": "Una aseguradora tiene un monolito grande y difícil de actualizar, con equipos que se pisan al desplegar. Decide pasar a microservicios sin detener el negocio. Al avanzar, aparece un servicio de un tercero con una API incompatible y las instancias de los servicios cambian de dirección cada vez que se escalan.",
+      "consignas": [
+        "¿Cómo ayuda el patrón Strangler a migrar de forma gradual?",
+        "¿Qué problema resuelven en este escenario los patrones de descubrimiento de servicios y de adaptador?",
+        "¿Cómo definirías los límites de cada servicio (capacidad de negocio, entidades y agregados) y qué antipatrones evitarías?"
+      ],
+      "criterios_minimos": [
+        "Strangler: refactorizar gradualmente (la vid estrangula al árbol)",
+        "descubrimiento: las instancias cambian dinámicamente (escalado, actualizaciones, fallas)",
+        "el balanceo de carga puede usar comprobaciones de estado para reequilibrar",
+        "adaptador: convierte relaciones incompatibles (API de terceros)",
+        "servicios organizados por capacidad de negocio (contexto limitado)",
+        "entidad: identidad propia; agregado: grupo de entidades tratado como unidad (pedido de productos)",
+        "antipatrones: no empezar con microservicios sin necesidad, no sin DevOps/nube, no demasiado pequeños, no convertirlos en SOA"
+      ],
+      "respuesta_modelo": "El patrón Strangler gestiona la refactorización de una aplicación monolítica hacia microservicios de forma gradual: como una vid (los microservicios) que con el tiempo supera y estrangula a un árbol (el monolito), las funciones se van reemplazando por servicios mientras el negocio sigue funcionando. Los patrones de descubrimiento de servicios resuelven que las instancias cambian dinámicamente por escalado, actualizaciones o fallas: proporcionan mecanismos para que los servicios se encuentren entre sí, y el balanceo de carga puede apoyarse en comprobaciones de estado para reequilibrar el tráfico. El patrón adaptador convierte relaciones entre clases u objetos incompatibles, por ejemplo para que la aplicación pueda comunicarse con la API de un tercero.\n\nLos servicios se organizan por capacidad de negocio (la línea que los separa suele llamarse contexto limitado): una entidad es un objeto distinguido por su identidad, y un agregado es un grupo de entidades que se trata como una unidad (por ejemplo un pedido formado por productos). Hay que evitar los antipatrones: empezar con microservicios sin que la complejidad del monolito lo justifique, hacerlos sin DevOps o servicios en la nube, crear demasiados servicios demasiado pequeños y convertirlos en SOA.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Patrones comunes: Strangler, descubrimiento de servicios, adaptador, entidad y agregado",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 29-30"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Antipatrones de microservicios",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 30-31"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Qué son los microservicios (capacidad de negocio, contexto limitado)",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 23"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "titulo": "Encontrá los errores en esta arquitectura de microservicios",
+      "tipo": "diagrama-error",
+      "tema_principal": "Arquitectura de microservicios",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Base de datos por servicio",
+        "Mensajería y eventos",
+        "Patrón BFF",
+        "API Gateway"
+      ],
+      "pregunta": "Una tienda online migró su monolito a microservicios y presenta este diagrama. Parece funcionar, pero contiene varias decisiones que contradicen el estilo de microservicios.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá por qué cada uno va contra el estilo de microservicios.",
+        "¿Cómo corregirías el diagrama (qué cambiarías o agregarías)?",
+        "¿Qué rol cumple el gateway de API y por qué resulta útil a medida que crece la cantidad de servicios?"
+      ],
+      "diagrama": {
+        "titulo": "Tienda online (versión a revisar)",
+        "nodos": [
+          {
+            "id": "web",
+            "label": "Frontend web",
+            "col": 0,
+            "row": 0,
+            "tipo": "cliente"
+          },
+          {
+            "id": "mov",
+            "label": "App móvil",
+            "col": 0,
+            "row": 2,
+            "tipo": "cliente"
+          },
+          {
+            "id": "bff",
+            "label": "BFF único (web y móvil)",
+            "col": 1,
+            "row": 1,
+            "tipo": "proxy",
+            "error": true
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway",
+            "col": 2,
+            "row": 1,
+            "tipo": "gateway"
+          },
+          {
+            "id": "ped",
+            "label": "Servicio Pedidos",
+            "col": 3,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "cat",
+            "label": "Servicio Catálogo",
+            "col": 3,
+            "row": 2,
+            "tipo": "servicio"
+          },
+          {
+            "id": "inv",
+            "label": "Servicio Inventario",
+            "col": 4,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "bd",
+            "label": "Base de datos única",
+            "col": 4,
+            "row": 2,
+            "tipo": "db",
+            "error": true
+          }
+        ],
+        "aristas": [
+          {
+            "de": "web",
+            "a": "bff"
+          },
+          {
+            "de": "mov",
+            "a": "bff"
+          },
+          {
+            "de": "bff",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "ped"
+          },
+          {
+            "de": "gw",
+            "a": "cat"
+          },
+          {
+            "de": "inv",
+            "a": "ped",
+            "label": "sondeo",
+            "error": true
+          },
+          {
+            "de": "ped",
+            "a": "bd",
+            "error": true
+          },
+          {
+            "de": "cat",
+            "a": "bd",
+            "error": true
+          },
+          {
+            "de": "inv",
+            "a": "bd",
+            "error": true
+          }
+        ],
+        "errores": [
+          "Los tres servicios comparten una única base de datos: en microservicios cada servicio suele tener su propia base de datos y su modelo de datos; compartir una sola recrea el modelo tradicional con una gran base común, donde todos dependen de un mismo recurso.",
+          "Inventario consulta a Pedidos con sondeo constante («¿ya llegamos?»): no es práctico para mantener los servicios actualizados; conviene que los servicios emitan los cambios de estado y los demás los escuchen mediante mensajería (message broker o streaming de eventos).",
+          "Un único BFF genérico para web y móvil: el patrón BFF propone un backend por tipo de interfaz de usuario, con las mejores opciones para esa interfaz, en lugar de uno genérico para todas."
+        ]
+      },
+      "criterios_minimos": [
+        "cada servicio con su propia base de datos",
+        "una base única comparte recurso y modelo de datos (como el modelo de n niveles)",
+        "sondeo constante no es práctico",
+        "mensajería / message broker / eventos para propagar cambios de estado",
+        "BFF: un backend por interfaz de usuario",
+        "gateway de API = proxy inverso: enruta, distribuye, seguridad y autenticación"
+      ],
+      "respuesta_modelo": "Hay tres fallos. (1) La base de datos única compartida por Pedidos, Catálogo e Inventario: en microservicios cada servicio normalmente tiene su propia base y modelo de datos, de modo que pueda elegir la herramienta adecuada y evolucionar de forma independiente; compartir una sola reproduce el esquema tradicional de una gran base común. (2) Inventario consulta a Pedidos cada segundo: el sondeo constante no resulta práctico; se acopla la llamada de API que establece el estado con mensajería o streaming de eventos para que los servicios emitan cambios y otros los escuchen. (3) El BFF único para web y móvil: el patrón BFF crea un backend por interfaz de usuario, porque cada una tiene tamaños de pantalla, visualización y límites de rendimiento distintos.\n\nSe corregiría dando a cada servicio su base de datos, agregando un message broker entre Pedidos e Inventario y separando un BFF para web y otro para móvil. El gateway de API actúa como proxy inverso para los clientes: enruta las solicitudes, las distribuye entre varios servicios y aporta seguridad y autenticación, lo que resulta especialmente útil a medida que el número de servicios crece.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Microservicios: qué son (base de datos propia), herramienta adecuada para el trabajo",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 23, 25"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Gateways de API y Mensajería y streaming de eventos",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 27"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Patrón back-end-for-frontend (BFF)",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 29"
+        },
+        {
+          "unidad": "Presentación de Microservicios (el número de unidad no se lee en la portada)",
+          "tema": "Microservicios: autónomos y especializados",
+          "documento": "Programación III · Back End — Microservicios (presentación, 2025)"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "titulo": "Completá el diagrama: qué le da resiliencia a una llamada entre servicios",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Tolerancia a fallos en microservicios",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot (con apoyo de la presentación de Microservicios)",
+      "temas_cruzados": [
+        "Reintentos y recuperación (@Retryable / @Recover)",
+        "Mensajería y eventos",
+        "Integración de servicios externos",
+        "Monitoreo (Actuator)"
+      ],
+      "pregunta": "El servicio `Pedidos` de una tienda confirma cada compra llamando a un servicio externo de pagos y después avisa al servicio de `Notificaciones`. A veces pagos tarda mucho o directamente cae. El diagrama muestra la arquitectura propuesta, con tres piezas ocultas con un «?» que evitan que esa falla se propague.",
+      "consignas": [
+        "¿Qué va en cada «?» y qué problema resuelve cada pieza cuando el servicio de pagos tarda o cae?",
+        "Compará los reintentos con el circuit breaker: ¿cuándo sirve cada uno y por qué se complementan en vez de reemplazarse?",
+        "¿Por qué `Pedidos` avisa a `Notificaciones` mediante un canal de eventos y no con una llamada directa ni consultando una y otra vez? ¿Qué se gana y qué se complica?"
+      ],
+      "diagrama": {
+        "titulo": "Confirmación de una compra",
+        "nodos": [
+          {
+            "id": "cli",
+            "label": "Cliente",
+            "col": 0,
+            "row": 1,
+            "tipo": "cliente"
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway",
+            "col": 1,
+            "row": 1,
+            "tipo": "gateway"
+          },
+          {
+            "id": "ped",
+            "label": "Servicio Pedidos",
+            "col": 2,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "cb",
+            "label": "Circuit breaker + reintentos",
+            "col": 3,
+            "row": 1,
+            "tipo": "proxy",
+            "oculto": true,
+            "pista": "protege la llamada"
+          },
+          {
+            "id": "pag",
+            "label": "Servicio de pagos (externo)",
+            "col": 4,
+            "row": 1,
+            "tipo": "otro"
+          },
+          {
+            "id": "rec",
+            "label": "Recuperación: respuesta degradada",
+            "col": 3,
+            "row": 2,
+            "tipo": "proxy",
+            "oculto": true,
+            "pista": "plan B ante la falla"
+          },
+          {
+            "id": "bro",
+            "label": "Message broker (eventos)",
+            "col": 2,
+            "row": 0,
+            "tipo": "cola",
+            "oculto": true,
+            "pista": "canal de eventos"
+          },
+          {
+            "id": "not",
+            "label": "Servicio Notificaciones",
+            "col": 3,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "mon",
+            "label": "Monitoreo y alertas",
+            "col": 1,
+            "row": 2,
+            "tipo": "otro"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "cli",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "ped"
+          },
+          {
+            "de": "ped",
+            "a": "cb"
+          },
+          {
+            "de": "cb",
+            "a": "pag"
+          },
+          {
+            "de": "cb",
+            "a": "rec",
+            "label": "falla"
+          },
+          {
+            "de": "ped",
+            "a": "bro",
+            "label": "evento"
+          },
+          {
+            "de": "bro",
+            "a": "not"
+          },
+          {
+            "de": "ped",
+            "a": "mon",
+            "label": "métricas"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "circuit breaker: detecta errores y evita solicitudes adicionales hasta que el servicio se recupere",
+        "reintentos: para errores temporales (@Retryable); colas y reintentos",
+        "recuperación / respuesta degradada en lugar de fallar por completo (@Recover)",
+        "se complementan: reintentar lo transitorio, cortar lo que sigue fallando",
+        "message broker / streaming de eventos: los servicios emiten cambios y otros los escuchan",
+        "el sondeo constante no es práctico; la mensajería desacopla",
+        "se complica: más piezas, más complejidad de gestión y consistencia de datos",
+        "monitoreo, registro de errores y alertas (por ejemplo Actuator)"
+      ],
+      "respuesta_modelo": "El primer «?» es el circuit breaker junto con los reintentos que protegen la llamada al servicio de pagos: los reintentos (por ejemplo con `@Retryable`) sirven para errores temporales, y el circuit breaker detecta que el servicio sigue fallando y evita enviarle más solicitudes hasta que se recupere. El segundo «?» es la recuperación: un método de recuperación (`@Recover`) que entrega una respuesta degradada en lugar de que todo falle por completo. El tercer «?» es el message broker, el canal de eventos entre `Pedidos` y `Notificaciones`. Los reintentos solos seguirían golpeando a un servicio caído; el circuit breaker solo cortaría incluso ante fallas pasajeras; por eso se complementan, y la recuperación define qué recibe el cliente cuando nada de eso alcanza.\n\nCon mensajería, `Pedidos` emite el cambio de estado y `Notificaciones` lo escucha: se evita el sondeo constante («¿ya llegamos?»), que no resulta práctico, y se desacoplan los servicios. A cambio aparece una pieza más que operar, más complejidad de gestión y desafíos de consistencia de datos, y por eso se necesitan registros, monitoreo y alertas (Actuator ofrece endpoints y métricas) para enterarse rápido cuando algo falla.",
+      "fuentes": [
+        {
+          "unidad": "Presentación de Microservicios (el número de unidad no se lee en la portada)",
+          "tema": "Tolerancia a fallos y gestión de errores: circuit breaker, reintentos, respuestas degradadas, monitoreo y alertas",
+          "documento": "Programación III · Back End — Microservicios (presentación, 2025)"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotaciones @Retryable y @Recover",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 20"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Integración de servicios externos (RestTemplate / WebClient)",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 14-15"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Mensajería y streaming de eventos; desafíos de los microservicios",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 25, 27"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Spring Boot Actuator",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 10"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "titulo": "Del framework a la aplicación que «simplemente se ejecuta»: Spring y Spring Boot",
+      "tipo": "desarrollo",
+      "tema_principal": "Spring Framework vs Spring Boot",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Configuración automática y enfoque obstinado",
+        "Starters y Spring Initializr",
+        "Aplicaciones independientes (servidor embebido)",
+        "Propiedades externas"
+      ],
+      "pregunta": "Dos equipos arrancan un microservicio nuevo. El primero parte de Spring Framework y configura e instala todo a mano; el segundo usa Spring Boot. A la semana, el segundo ya tiene un servicio web funcionando, mientras el primero sigue resolviendo dependencias y configuración. Aun así, el primer equipo sostiene que «Boot te quita el control».",
+      "consignas": [
+        "¿Qué problema de Spring Framework resuelve Spring Boot y cómo lo hacen en conjunto la configuración automática y el enfoque obstinado?",
+        "Compará elegir un starter con elegir y configurar cada dependencia a mano, y relacionalo con que la aplicación pueda ejecutarse sola. ¿Cuándo esa independencia deja de ser lo más conveniente?",
+        "¿Es cierto que Boot quita el control? Respondé apoyándote en la filosofía de diseño de Spring y en la configuración externa por propiedades."
+      ],
+      "criterios_minimos": [
+        "Spring Framework: modelo integral de programación y configuración, pero configurar, instalar e implementar lleva tiempo y conocimiento",
+        "configuración automática: dependencias preestablecidas según buenas prácticas, menos errores humanos",
+        "enfoque obstinado (opinionated): Boot elige paquetes y valores por defecto; convención sobre configuración",
+        "starters (por ejemplo web trae Tomcat; Spring Security) elegidos en Spring Initializr",
+        "aplicación independiente: servidor embebido (Tomcat o Netty), se ejecuta sin servidor externo",
+        "los valores por defecto se pueden anular; propiedades externas (archivos, YAML, variables de entorno, argumentos) sin recompilar",
+        "filosofía de Spring: ofrecer opciones en todos los niveles y aplazar decisiones de diseño",
+        "se puede renunciar al servidor embebido: WAR en un contenedor servlet existente"
+      ],
+      "respuesta_modelo": "Spring Framework da un modelo integral de programación y configuración, pero configurar, instalar e implementar las aplicaciones lleva un tiempo considerable y conocimientos suficientes. Spring Boot alivia ese esfuerzo con tres ideas que funcionan juntas: la configuración automática (la aplicación arranca con dependencias preestablecidas, configuradas según buenas prácticas, lo que reduce errores humanos), el enfoque obstinado (Boot elige qué paquetes instalar y qué valores por defecto usar, favoreciendo la convención sobre la configuración) y la posibilidad de crear aplicaciones independientes.\n\nUn starter agrupa las dependencias de un caso de uso típico: «Spring web», por ejemplo, trae Tomcat, y Spring Security agrega autenticación y control de acceso; se eligen en Spring Initializr sin programar. Esa dependencia embebida es lo que permite ejecutar la aplicación sola con `java -jar`. Deja de ser lo más conveniente cuando ya existe un contenedor servlet configurado: ahí se puede renunciar al servidor integrado y generar un WAR.\n\nBoot no quita control: los valores por defecto se pueden anular, y el comportamiento se ajusta desde afuera con archivos de propiedades, YAML, variables de entorno o argumentos de línea de comandos, sin tocar el código. Además, la filosofía de Spring es ofrecer opciones en todos los niveles y permitir aplazar las decisiones de diseño lo más tarde posible; Boot solo propone un punto de partida razonable.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Introducción a Spring Framework: filosofía de diseño; Getting Started",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 4-6"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Qué es Spring Boot y por qué usarlo: configuración automática, enfoque obstinado, aplicaciones independientes",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 6-8"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Configuración de propiedades; Ejecución y despliegue de aplicaciones Spring Boot",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 9-10"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "titulo": "Quién crea los objetos: inyección de dependencias en Spring y principio de inversión",
+      "tipo": "desarrollo",
+      "tema_principal": "Inyección de dependencias en Spring",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot (con apoyo del Anexo — POO y SOLID)",
+      "temas_cruzados": [
+        "Principio de Inversión de Dependencias (SOLID)",
+        "Componentes, servicios y repositorios gestionados por Spring",
+        "Clases de configuración y beans",
+        "Pruebas con dependencias simuladas"
+      ],
+      "pregunta": "En un proyecto sin framework, cada clase de negocio crea con `new` la clase concreta que necesita (por ejemplo, un acceso a datos), y el equipo siente que cambiar de implementación o probar una clase aislada es muy difícil. Al pasar a Spring, las clases simplemente declaran qué necesitan y el framework se lo entrega.",
+      "consignas": [
+        "Relacioná el principio de inversión de dependencias con lo que hace Spring: ¿qué dependencia se invierte y qué se gana a la hora de sumar una implementación nueva?",
+        "Compará dejar que Spring detecte una clase marcada como componente con definir un objeto mediante un método en una clase de configuración: ¿qué diferencia de mecanismo hay y qué papel cumple cada uno?",
+        "¿Cómo cambia la forma de probar una clase aislada cuando sus dependencias llegan «desde afuera» en lugar de crearse adentro?"
+      ],
+      "criterios_minimos": [
+        "DIP: el módulo de alto nivel depende de abstracciones (interfaz), no de la clase concreta",
+        "inyección de dependencias: la clase no crea sus dependencias, se las suministran (constructor, setter, contenedor)",
+        "Spring pasa las implementaciones apropiadas; @Autowired sobre campos, constructores o setters",
+        "menor acoplamiento: se agrega una implementación nueva sin tocar la clase de alto nivel",
+        "@Component: candidata a ser detectada y configurada automáticamente (@ComponentScan); @Service y @Repository precisan el rol",
+        "@Bean en una clase @Configuration: el método define un objeto gestionado por el contenedor de Spring",
+        "pruebas: reemplazar la dependencia por un mock (@MockBean / Mockito)"
+      ],
+      "respuesta_modelo": "El principio de inversión de dependencias pide que los módulos de alto nivel no dependan de los de bajo nivel, sino ambos de abstracciones. En la clase `Coche` del ejemplo clásico, dejar de crear un `MotorGasolina` y conocer solo la interfaz `Motor` permite usar un motor eléctrico o híbrido sin tocar `Coche`. Spring aplica esa idea de forma sistemática: la clase declara lo que necesita (con `@Autowired` sobre campos, constructores o setters) y el contenedor le pasa la implementación apropiada. Se invierte el control de la creación: la clase ya no sabe qué concreta recibe, y sumar una implementación nueva no la modifica; el resultado es menos acoplamiento y más modularidad.\n\nSpring puede conocer los objetos de dos formas. Con `@Component` (o los roles más específicos `@Service` y `@Repository`) se marca la clase como candidata a ser detectada y configurada automáticamente mediante el escaneo de componentes que habilita `@SpringBootApplication`. Con `@Bean`, un método dentro de una clase `@Configuration` declara explícitamente un objeto que el contenedor gestionará.\n\nPara probar, al no crearse las dependencias adentro, se puede entregar una versión simulada: con Mockito, o con `@MockBean` en una prueba de Spring Boot, se controla lo que responde la dependencia y se aísla la clase bajo prueba.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotaciones: @SpringBootApplication, @Configuration, @Autowired, @Bean, @Component",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 17, 19"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotaciones: @Repository y @Service",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 20"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Inversión de Dependencias (ejemplo Coche y Motor; inyección de dependencias)",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 24-26"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Pruebas unitarias y de integración en Spring Boot (@MockBean)",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 16"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "titulo": "Reutilizar código: ¿herencia, interfaces o composición?",
+      "tipo": "desarrollo",
+      "tema_principal": "Herencia y alternativas de reutilización",
+      "unidad_tema_principal": "Anexo — POO y SOLID (pie de página: «Teórico U1»)",
+      "temas_cruzados": [
+        "Abstracción: clases abstractas e interfaces",
+        "Composición e inversión de dependencias",
+        "Principio de Sustitución de Liskov",
+        "Polimorfismo"
+      ],
+      "pregunta": "Un equipo modela un sistema de vehículos. Un desarrollador propone que `Coche` herede de `MotorGasolina` «para aprovechar su código». Otro propone que `Coche` solo conozca un contrato de motor y reciba la pieza concreta desde afuera. Un tercero sugiere que `Cuadrado` herede de `Rectangulo` porque, matemáticamente, un cuadrado es un rectángulo.",
+      "consignas": [
+        "¿Qué relación expresa la herencia y qué ventajas ofrece? Usá esa relación para evaluar la propuesta de que `Coche` herede de `MotorGasolina`.",
+        "Compará abstraer con una clase abstracta y abstraer con una interfaz: ¿qué aporta cada una y cuándo conviene combinarlas?",
+        "A partir del caso del cuadrado y el rectángulo, explicá por qué una jerarquía que parece natural puede romper la sustitución y qué alternativa de diseño se recomienda."
+      ],
+      "criterios_minimos": [
+        "herencia: relación «es-un», reutiliza atributos y métodos, jerarquía de clases; una sola superclase",
+        "Coche no «es un» motor: «tiene un» motor → composición con un contrato (interfaz Motor)",
+        "clase abstracta: no se instancia, puede tener estado e implementación parcial; interfaz: contrato sin estado, se pueden implementar muchas",
+        "combinación: una interfaz y una clase abstracta que la implementa parcialmente",
+        "Liskov: la subclase debe poder usarse en lugar de la superclase sin romper el comportamiento esperado",
+        "Cuadrado/Rectángulo: setAlto cambia también el ancho y el área esperada cambia",
+        "preferir composición e interfaces en vez de herencias inapropiadas"
+      ],
+      "respuesta_modelo": "La herencia expresa una relación «es-un» (un `Perro` es un `Animal`): la subclase adquiere atributos y métodos, evita duplicar código y permite tratarla polimórficamente como su superclase; en Java una clase solo puede extender a una. Un `Coche` no «es un» motor, sino que «tiene un» motor: heredar de `MotorGasolina` solo para reutilizar código ata el coche a una pieza concreta. Con la alternativa de la composición, `Coche` depende de la interfaz `Motor` y recibe la implementación desde afuera, de modo que un `MotorElectrico` o un `MotorHibrido` se incorporan sin modificar `Coche` (inversión de dependencias).\n\nLa clase abstracta no se puede instanciar, está pensada para ser heredada, puede mantener estado y aportar comportamiento por defecto; la interfaz define un contrato sin estado y una clase puede implementar muchas. Si hay una relación «es-un» con comportamiento común, conviene la clase abstracta; si solo se quiere definir una capacidad sin forzar una jerarquía, la interfaz. A veces se combinan: una interfaz y una clase abstracta que la implementa parcialmente.\n\nCon `Cuadrado` que hereda de `Rectangulo`, el código que fija ancho 5 y alto 4 espera un área de 20, pero en el cuadrado `setAlto` ajusta también el ancho y el área da 16: la subclase no respeta el contrato de la superclase y viola el principio de Liskov, aunque matemáticamente sea un caso particular. Por eso se recomienda restringir la herencia a relaciones «es-un» sin excepciones extrañas y preferir la composición y las interfaces en lugar de herencias inapropiadas.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Herencia: relación es-un, extends, una sola superclase",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 8-10"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Abstracción: clases abstractas; Interfaces: diferencia entre clase abstracta e interfaz",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 6-8, 13-15"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Sustitución de Liskov: ejemplo Rectángulo/Cuadrado",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 20-22"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Principio de Inversión de Dependencias (ejemplo Coche y Motor); Conclusión: composición e interfaces",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 24-26, 29"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "titulo": "Sudoku, diccionario y mochila: ¿qué estrategia encaja con cada problema?",
+      "tipo": "desarrollo",
+      "tema_principal": "Estrategias de resolución de problemas",
+      "unidad_tema_principal": "Unidad N°3 — Algoritmos",
+      "temas_cruzados": [
+        "Clasificación de algoritmos (por tipo de problema y por forma de operar)",
+        "Divide and Conquer y recursión",
+        "Backtracking",
+        "Greedy vs programación dinámica"
+      ],
+      "pregunta": "En una cursada se plantean tres problemas: resolver un Sudoku, encontrar una palabra en un diccionario ordenado y elegir qué elementos llevar en una mochila para maximizar un beneficio (un problema de optimización cuyos subproblemas se repiten). Cada estudiante propone una estrategia distinta y discuten cuál es «la mejor» en general.",
+      "consignas": [
+        "Para cada uno de los tres problemas, ¿qué estrategia elegirías y por qué encaja con su naturaleza?",
+        "Compará Backtracking, Greedy y Programación Dinámica: ¿qué hace cada una cuando una decisión resulta mala o cuando los subproblemas se repiten?",
+        "Relacioná las estrategias con la clasificación de algoritmos y con la eficiencia: ¿por qué Divide and Conquer suele ir de la mano de la recursión y qué ocurre con el costo cuando una solución recursiva repite trabajo?"
+      ],
+      "criterios_minimos": [
+        "Divide and Conquer: dividir en subproblemas, resolver recursivamente y combinar; búsqueda en un diccionario ordenado (búsqueda binaria, requiere orden)",
+        "Backtracking: construir paso a paso y retroceder si no se puede continuar; exploración y combinatoria (Sudoku, laberinto)",
+        "Greedy: decisión local óptima en cada paso con la esperanza de un óptimo global; optimización",
+        "Programación dinámica: subproblemas repetidos (superposición); guarda resultados para no repetir cálculos (Fibonacci, mochila)",
+        "clasificación por tipo de problema (búsqueda, ordenamiento, optimización, recorrido) y por forma de operar (iterativos, recursivos)",
+        "recursión que repite trabajo es costosa (Fibonacci recursivo exponencial); la programación dinámica lo evita",
+        "no hay una estrategia «mejor» en general: depende de la naturaleza del problema"
+      ],
+      "respuesta_modelo": "Cada estrategia responde a una naturaleza de problema distinta. El Sudoku es un problema de exploración o combinatoria: conviene Backtracking, que construye la solución paso a paso y retrocede cuando detecta que no puede continuar. Buscar en un diccionario ordenado se resuelve con Divide and Conquer: se corta por la mitad en cada paso, como en la búsqueda binaria, que es O(log n) y requiere que los datos estén ordenados. La mochila es un problema de optimización con subproblemas repetidos: encaja con Programación Dinámica, que guarda los resultados de los subproblemas para no repetir cálculos.\n\nBacktracking prueba opciones y vuelve atrás si una no funciona; Greedy toma en cada paso la decisión local que parece mejor, con la esperanza de llegar a un óptimo global (se aplica a optimización, como caminos más cortos o distribución de recursos); Programación Dinámica apunta a los casos con subproblemas repetidos, donde recordar las soluciones anteriores evita trabajo duplicado.\n\nEn la clasificación de algoritmos, estas estrategias cruzan categorías: la búsqueda y la optimización se distinguen por el tipo de problema, y Divide and Conquer se apoya en algoritmos recursivos, que se llaman a sí mismos con subproblemas más pequeños. Pero una solución recursiva que repite trabajo se vuelve ineficiente (el Fibonacci recursivo crece de forma exponencial), mientras que con programación dinámica pasa a ser muy rápida. Por eso no existe una estrategia mejor en general: hay que analizar el problema y su complejidad antes de elegir.",
+      "fuentes": [
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Estrategias de resolución de problemas: Divide and Conquer, Backtracking, Greedy y Programación Dinámica",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 28-29"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Clasificación de algoritmos: por tipo de problema, por forma de operar y por eficiencia",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 3-6"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Búsqueda lineal vs búsqueda binaria",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 20-23"
+        },
+        {
+          "unidad": "Unidad N°3",
+          "tema": "Análisis del algoritmo de Fibonacci: recursividad y programación dinámica",
+          "documento": "Programación III · Back End — Unidad N°3: Algoritmos (Material de Estudio)",
+          "paginas": "pp. 24-28"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "titulo": "Cuando el cliente se equivoca y cuando falla el servidor: validación y errores en una API",
+      "tipo": "desarrollo",
+      "tema_principal": "Validación y manejo de errores en una API REST",
+      "unidad_tema_principal": "Anexo — Guía práctica APIs RESTful (con apoyo de la Unidad Temática N°4)",
+      "temas_cruzados": [
+        "Códigos de estado HTTP (errores del cliente vs del servidor)",
+        "Respuestas de error estructuradas",
+        "Validación y manejo de excepciones en Spring",
+        "Documentación de la API"
+      ],
+      "pregunta": "Una API de usuarios responde siempre 200 OK, incluso cuando faltan datos o el recurso no existe, y cuando algo falla internamente devuelve la traza completa del error. Los clientes no pueden automatizar ninguna reacción y el equipo de seguridad está preocupado.",
+      "consignas": [
+        "¿Por qué importa que la API distinga los errores del cliente de los del servidor, y qué diferencia hay entre «no estar autenticado» y «no tener permiso»?",
+        "¿Qué debe tener una respuesta de error bien diseñada y qué no debería contener? Justificalo.",
+        "En una aplicación Spring Boot, ¿cómo se apoya la validación de la entrada y la conversión de una excepción en una respuesta adecuada, y cómo se relaciona esto con documentar los errores esperados de cada endpoint?"
+      ],
+      "criterios_minimos": [
+        "los códigos de estado indican el resultado; 2xx éxito, 4xx error del cliente, 5xx error del servidor",
+        "los clientes pueden automatizar respuestas y depurar con mayor facilidad",
+        "401: el cliente no está autenticado; 403: autenticado pero sin permiso",
+        "400 datos inválidos, 404 recurso inexistente, 500 error inesperado del servidor",
+        "error estructurado en JSON con código y mensaje descriptivo (y detalle por campo)",
+        "no exponer trazas internas ni detalles del stack",
+        "@Valid activa la validación; @ExceptionHandler maneja una excepción y responde adecuadamente; @ResponseStatus fija el código",
+        "documentar tipos, validaciones y códigos de estado esperados (OpenAPI / Swagger)"
+      ],
+      "respuesta_modelo": "Responder 200 a todo obliga al cliente a inspeccionar el cuerpo para descubrir qué pasó y le impide reaccionar de forma automática. Los códigos de estado cumplen justamente eso: informan el resultado de la solicitud. Distinguir un error del cliente (4xx: datos inválidos con 400, recurso inexistente con 404) de un error del servidor (5xx: una falla inesperada con 500) le dice al consumidor si debe corregir su pedido o reintentar más tarde. Y 401 significa que el cliente no está autenticado, mientras que 403 indica que está autenticado pero no tiene permiso para el recurso. Usarlos bien permite un manejo de errores más robusto y una depuración más fácil.\n\nUna respuesta de error bien diseñada es estructurada, en JSON, con un código de error y un mensaje descriptivo (y, si corresponde, el detalle por campo) que permita saber qué ocurrió y cómo solucionarlo. No debe exponer trazas de error internas ni detalles del stack: además de ser ruido para el consumidor, filtra información interna.\n\nEn Spring Boot, `@Valid` activa la validación de los datos de entrada según las anotaciones de validación, `@ExceptionHandler` define qué respuesta se devuelve cuando ocurre una excepción particular y `@ResponseStatus` fija el código HTTP. Esos mismos tipos, validaciones y códigos esperados deben documentarse en cada endpoint (con OpenAPI/Swagger, por ejemplo), para que quien integra la API sepa de antemano qué respuestas puede recibir.",
+      "fuentes": [
+        {
+          "unidad": "Anexo",
+          "tema": "Códigos de estado HTTP",
+          "documento": "Programación III · Back End — Anexo: Guía práctica APIs RESTful",
+          "paginas": "pp. 4-5"
+        },
+        {
+          "unidad": "Anexo",
+          "tema": "Manejo de errores",
+          "documento": "Programación III · Back End — Anexo: Guía práctica APIs RESTful",
+          "paginas": "p. 6"
+        },
+        {
+          "unidad": "Anexo",
+          "tema": "Documentación de la API: tipos y validaciones; códigos de estado esperados",
+          "documento": "Programación III · Back End — Anexo: Guía práctica APIs RESTful",
+          "paginas": "pp. 8-9"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotaciones: @ExceptionHandler, @ResponseStatus, @Valid",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 18-19"
+        },
+        {
+          "unidad": "Presentación de Microservicios (el número de unidad no se lee en la portada)",
+          "tema": "Tolerancia a fallos y gestión de errores: respuestas con códigos de estado adecuados",
+          "documento": "Programación III · Back End — Microservicios (presentación, 2025)"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "titulo": "Dónde vive cada dato: ámbitos de variables y diseño de una clase",
+      "tipo": "desarrollo",
+      "tema_principal": "Ámbito y ciclo de vida de las variables",
+      "unidad_tema_principal": "Unidad Temática N°1 — Introducción al lenguaje Java",
+      "temas_cruzados": [
+        "Variables de instancia vs estáticas",
+        "Variables locales, de parámetro y de bloque",
+        "Encapsulamiento y modificadores de acceso",
+        "Estado compartido entre objetos"
+      ],
+      "pregunta": "Una clase `Pedido` necesita guardar el total de pedidos creados hasta ahora, el importe de cada pedido, un contador temporal para recorrer sus ítems y un descuento que recibe como dato al calcular el total. Un compañero declara todo como atributo de la clase «para no tener problemas de acceso».",
+      "consignas": [
+        "¿En qué ámbito corresponde declarar cada uno de esos datos? Explicá qué cambia en cuanto a quién puede accederlo, cuándo se crea y cuánto dura.",
+        "Compará una variable estática con una de instancia: ¿qué sucede si dos objetos modifican cada una y qué implica eso para el diseño?",
+        "Relacioná los ámbitos con el encapsulamiento y con lo que exige el compilador: ¿por qué conviene limitar el alcance de un dato y qué se exige a las variables locales y de bloque?"
+      ],
+      "criterios_minimos": [
+        "instancia (ámbito de clase): una copia por objeto; el cambio en un objeto no afecta a otros; acceso externo mediante métodos públicos",
+        "estática: asociada a la clase, se crea al cargar la clase y persiste hasta el fin del programa; compartida por todas las instancias; se accede sin instanciar",
+        "local (ámbito de método): solo dentro del método, vive mientras se ejecuta; debe inicializarse antes de usarse",
+        "parámetro: ámbito de método; modificarlo no afecta la variable original",
+        "bloque (if, for, while): solo dentro del bloque; usarla fuera es error de compilación",
+        "encapsulamiento: modificadores de acceso (private, public, protected) para limitar quién ve el dato"
+      ],
+      "respuesta_modelo": "El total de pedidos creados es un dato común a todos los pedidos: corresponde a una variable estática, asociada a la clase, que se crea al cargarla, persiste hasta que termina el programa y se puede acceder aun sin instanciar. El importe de cada pedido es una variable de instancia (ámbito de clase): cada objeto tiene su propia copia y cambiarla en uno no afecta a los demás. El contador temporal para recorrer los ítems es una variable de bloque (o local), que solo existe dentro del `for` o del método; y el descuento recibido es un parámetro, con ámbito de método, cuyo cambio no modifica la variable original de quien llamó.\n\nSi dos objetos modifican una variable de instancia, cada uno cambia solo la suya; si modifican la estática, el cambio se refleja en todas las instancias, porque comparten la misma. Por eso es útil para datos comunes, pero conviene usarla con criterio.\n\nDeclarar todo como atributo amplía sin necesidad el alcance de los datos. Las variables locales y de bloque no pueden usarse fuera de su alcance (hacerlo es un error de compilación) y deben inicializarse antes de usarse; y las de instancia, con los modificadores `private`, `public` o `protected`, limitan quién las ve, de forma que el acceso externo pase por métodos públicos (encapsulamiento).",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°1",
+          "tema": "Variables: ámbito de clase, de método, de parámetro, de bloque y de variables estáticas",
+          "documento": "Programación III · Back End — Unidad Temática N°1: Introducción al lenguaje Java (Material de Estudio)",
+          "paginas": "pp. 17-21"
+        },
+        {
+          "unidad": "Anexo (el pie de página dice «Teórico U1»)",
+          "tema": "Encapsulamiento y modificadores de acceso",
+          "documento": "Programación III · Back End — Anexo: POO - SOLID",
+          "paginas": "pp. 4-6"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "titulo": "Llamar o avisar: API, mensajería y eventos entre microservicios",
+      "tipo": "desarrollo",
+      "tema_principal": "Comunicación entre microservicios: API vs mensajería y eventos",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Sondeo constante y estado de los servicios",
+        "Message broker vs streaming de eventos",
+        "Arquitectura impulsada por eventos",
+        "Acoplamiento flexible y aislamiento de fallas"
+      ],
+      "pregunta": "En una plataforma de reservas, el servicio de Reservas necesita que Disponibilidad y Notificaciones se enteren cada vez que cambia el estado de una reserva. Un equipo propone que cada uno consulte a Reservas cada pocos segundos; otro propone que Reservas emita cada cambio y que quien le interese lo escuche.",
+      "consignas": [
+        "Compará consultar periódicamente con emitir eventos: ¿para qué es efectiva una llamada de API, para qué no, y por qué se combinan ambas?",
+        "¿Qué ventajas aporta una arquitectura impulsada por eventos y qué complicaciones nuevas introduce en un sistema distribuido?",
+        "Relacioná esta decisión con el acoplamiento flexible y el aislamiento de fallas propios de los microservicios."
+      ],
+      "criterios_minimos": [
+        "llamada de API: efectiva para establecer el estado inicial, no para mantenerse al día",
+        "sondeo constante («¿ya llegamos?») no es práctico",
+        "mensajería / streaming de eventos: los servicios emiten cambios de estado y otros los escuchan",
+        "message broker de uso general; plataforma de streaming de eventos (por ejemplo Kafka) en ciertos casos",
+        "arquitectura impulsada por eventos: sistemas escalables, tolerantes a errores, ampliables; eventos en tiempo real",
+        "costos: más complejidad de gestión, más conexiones de red (latencia y conectividad), consistencia de datos",
+        "acoplamiento flexible y aislamiento de fallas"
+      ],
+      "respuesta_modelo": "Una llamada de API suele ser una forma efectiva de establecer el estado inicial de un servicio, pero no de mantenerse al día: el enfoque del sondeo constante («¿ya llegamos?») no resulta práctico. Por eso se combinan las llamadas de API que establecen el estado con mensajería o streaming de eventos: los servicios emiten los cambios de estado y los demás los escuchan y se ajustan. Un message broker de uso general suele ser lo más adecuado, aunque en algunos casos una plataforma de streaming de eventos como Apache Kafka puede ser una buena solución.\n\nCon la arquitectura impulsada por eventos se pueden construir sistemas distribuidos altamente escalables, tolerantes a errores y ampliables, capaces de procesar grandes cantidades de eventos en tiempo real. A cambio hay costos: aparece una pieza más que operar, más complejidad de gestión, más conexiones de red (más oportunidades de problemas de latencia y conectividad) y desafíos de consistencia de datos.\n\nEsto encaja con el espíritu de los microservicios: servicios acoplados de forma flexible, que se comunican por una combinación de API REST, streaming de eventos y message brokers. Que Reservas emita un cambio sin conocer a quienes lo escuchan mantiene el acoplamiento bajo y contribuye al aislamiento de fallas: si Notificaciones tiene un problema, no frena a Reservas.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Mensajería y streaming de eventos",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 27-28"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Qué son los microservicios (comunicación por API REST, eventos y message brokers); beneficios: aislamiento de fallas",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 23-24"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "También existen algunos desafíos",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 25-26"
+        },
+        {
+          "unidad": "Presentación de Microservicios (el número de unidad no se lee en la portada)",
+          "tema": "Ventajas y desventajas de los microservicios (overhead de comunicación, consistencia de datos)",
+          "documento": "Programación III · Back End — Microservicios (presentación, 2025)"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "titulo": "Probar sin levantar todo: pruebas unitarias y de integración en Spring Boot",
+      "tipo": "desarrollo",
+      "tema_principal": "Pruebas unitarias vs de integración en Spring Boot",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot (con apoyo de la Unidad N° 2 — Testing)",
+      "temas_cruzados": [
+        "Pruebas unitarias aisladas",
+        "Pruebas de integración horizontales y verticales",
+        "Pruebas de controladores y de persistencia",
+        "Características de una buena prueba"
+      ],
+      "pregunta": "Un equipo tiene una aplicación Spring Boot con API REST y persistencia. Para cada cambio corre una única suite que levanta toda la aplicación. Un compañero propone probar cada clase por separado con dependencias simuladas, pero otro teme que así no se detecten los errores de integración.",
+      "consignas": [
+        "Compará una prueba unitaria con una de integración: ¿qué verifica cada una, en qué etapa se aplica y qué riesgo corre un equipo que hace solo una de las dos?",
+        "Spring Boot permite cargar el contexto completo o armar entornos de prueba acotados (solo la capa web o solo la persistencia): ¿qué alcance tiene cada nivel y qué tipo de error detecta?",
+        "Relacioná el aislamiento mediante simulacros con la independencia y la repetibilidad que debe tener una buena prueba."
+      ],
+      "criterios_minimos": [
+        "unitaria: una unidad (clase, método) de forma aislada; etapa de desarrollo; se ejecuta con frecuencia; detecta errores temprano",
+        "integración: interacción entre unidades; horizontales (mismo nivel) o verticales (entre niveles de abstracción)",
+        "se complementan: se usa una combinación de tipos de prueba",
+        "@SpringBootTest: carga el contexto completo de la aplicación y permite acceder a los beans",
+        "@WebMvcTest / MockMvc para controladores y solicitudes HTTP; @DataJpaTest para repositorios y persistencia",
+        "@MockBean simula una dependencia y controla sus respuestas",
+        "buena prueba: repetible, independiente, precisa, fácil de mantener"
+      ],
+      "respuesta_modelo": "La prueba unitaria comprueba que una unidad de código (una clase, un método) funciona correctamente de forma aislada; se hace en la etapa de desarrollo, se ejecuta con frecuencia y permite detectar errores tempranamente. La prueba de integración verifica que distintas unidades funcionan correctamente juntas; puede ser horizontal (unidades del mismo nivel de abstracción) o vertical (entre niveles). Un equipo que solo hace unitarias puede tener todas las piezas correctas y aun así fallar al combinarlas; uno que solo hace integración renuncia a comprobar cada unidad de forma aislada y a detectar errores en una etapa temprana. Por eso se recomienda una combinación de tipos de prueba.\n\nSpring Boot ofrece varios alcances: `@SpringBootTest` carga todas las configuraciones de la aplicación y permite acceder a los beans (integración amplia); `@WebMvcTest` arma un entorno específico para probar los controladores y las solicitudes HTTP (`@AutoConfigureMockMvc` configura automáticamente el objeto MockMvc para esos controladores); `@DataJpaTest` lo hace para los repositorios y la persistencia. `@MockBean` simula una dependencia y controla sus respuestas, de modo que cada pieza se pruebe sin necesitar a las demás.\n\nEse aislamiento sirve a dos características de una buena prueba: la independencia (poder ejecutarse sin depender de otras pruebas) y la repetibilidad (dar los mismos resultados cada vez), además de la precisión: si falla, se sabe qué se estaba probando.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Pruebas unitarias y de integración en Spring Boot",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 16-17"
+        },
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "Tipos de testing: pruebas unitarias y de integración",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 3-4"
+        },
+        {
+          "unidad": "Unidad N° 2",
+          "tema": "Características de una buena prueba; Tests unitarios",
+          "documento": "Programación III · Back End — Unidad N° 2: Testing (Anexo)",
+          "paginas": "pp. 4-6"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "titulo": "Completá el diagrama: qué necesita una plataforma de microservicios para escalar sin perderse",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Infraestructura de ejecución de microservicios",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot (con apoyo de la presentación de Microservicios)",
+      "temas_cruzados": [
+        "Contenedores vs máquinas virtuales",
+        "Escalabilidad vertical vs horizontal",
+        "Descubrimiento de servicios y gateway",
+        "DevOps y nube"
+      ],
+      "pregunta": "Una tienda online tiene Catálogo y Pedidos como servicios independientes, cada uno en varios contenedores y con su propia base de datos. Durante una promoción, solo Catálogo recibe una carga enorme y el equipo agrega y quita instancias a lo largo del día. El diagrama muestra la plataforma con tres piezas ocultas con un «?» que hacen posible ese funcionamiento.",
+      "consignas": [
+        "¿Qué va en cada «?» y qué problema resuelve cada pieza cuando las instancias de un servicio aparecen y desaparecen?",
+        "Compará escalar Catálogo en esta arquitectura con escalar una aplicación monolítica ante el mismo pico: ¿qué diferencia hay entre escalar vertical y horizontalmente y qué se ahorra?",
+        "¿Por qué se dice que estos servicios requieren DevOps y suelen ir de la mano de la nube? ¿Qué costos de complejidad trae esta plataforma frente a un monolito?"
+      ],
+      "diagrama": {
+        "titulo": "Plataforma de la tienda online",
+        "nodos": [
+          {
+            "id": "cli",
+            "label": "Cliente",
+            "col": 0,
+            "row": 1,
+            "tipo": "cliente"
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway (Ingress)",
+            "col": 1,
+            "row": 1,
+            "tipo": "gateway",
+            "oculto": true,
+            "pista": "puerta de entrada"
+          },
+          {
+            "id": "dis",
+            "label": "Descubrimiento de servicios",
+            "col": 1,
+            "row": 3,
+            "tipo": "otro",
+            "oculto": true,
+            "pista": "encuentra instancias"
+          },
+          {
+            "id": "ped",
+            "label": "Pedidos (contenedores)",
+            "col": 2,
+            "row": 0,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "cat",
+            "label": "Catálogo (contenedores)",
+            "col": 2,
+            "row": 2,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "orq",
+            "label": "Orquestador (Kubernetes)",
+            "col": 3,
+            "row": 1,
+            "tipo": "otro",
+            "oculto": true,
+            "pista": "gestiona los contenedores"
+          },
+          {
+            "id": "bdp",
+            "label": "BD propia de Pedidos",
+            "col": 4,
+            "row": 0,
+            "tipo": "db"
+          },
+          {
+            "id": "bdc",
+            "label": "BD propia de Catálogo",
+            "col": 4,
+            "row": 2,
+            "tipo": "db"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "cli",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "ped"
+          },
+          {
+            "de": "gw",
+            "a": "cat"
+          },
+          {
+            "de": "gw",
+            "a": "dis",
+            "label": "busca"
+          },
+          {
+            "de": "orq",
+            "a": "ped"
+          },
+          {
+            "de": "orq",
+            "a": "cat",
+            "label": "escala"
+          },
+          {
+            "de": "ped",
+            "a": "bdp"
+          },
+          {
+            "de": "cat",
+            "a": "bdc"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "gateway de API: proxy inverso que enruta y distribuye solicitudes entre servicios, con seguridad y autenticación; con contenedores y Kubernetes suele implementarse con Ingress o Istio",
+        "descubrimiento de servicios: las instancias cambian dinámicamente (escalado, actualizaciones, fallas); comprobaciones de estado permiten reequilibrar el tráfico",
+        "orquestador (Kubernetes): gestiona grandes grupos de contenedores",
+        "escalado vertical (más recursos en un servidor) vs horizontal (más instancias)",
+        "escalado preciso: solo el componente que lo necesita, menos infraestructura que un monolito",
+        "contenedores: más livianos que las máquinas virtuales, arrancan rápido",
+        "DevOps y nube: implementación, supervisión y automatización; pago por uso y recursos como servicios gestionados",
+        "costos: complejidad de gestión, overhead de comunicación, más esfuerzo de pruebas y monitoreo"
+      ],
+      "respuesta_modelo": "El primer «?» es el API Gateway: actúa como proxy inverso para los clientes, enruta y distribuye las solicitudes entre los servicios y aporta seguridad y autenticación; resulta útil a medida que crece la cantidad de servicios y, con contenedores y Kubernetes, suele implementarse con Ingress o Istio. El segundo es el descubrimiento de servicios: las instancias de un servicio cambian dinámicamente por escalado, actualizaciones o fallas, y estos mecanismos permiten encontrarlas; el balanceo de carga puede apoyarse en comprobaciones de estado y fallos del servicio para reequilibrar el tráfico. El tercero es el orquestador de contenedores, Kubernetes: con la proliferación de contenedores, gestionar grandes grupos se volvió uno de los principales retos.\n\nEn un monolito, ante el mismo pico habría que escalar toda la aplicación: verticalmente (más CPU, memoria o almacenamiento en un solo servidor) o agregando instancias idénticas del conjunto. Con microservicios, Catálogo se escala de forma individual y horizontal, agregando solo las instancias que hacen falta; el escalado preciso requiere menos infraestructura. Los contenedores, al no tener la sobrecarga de un sistema operativo propio, son más livianos que las máquinas virtuales y se levantan y bajan rápido.\n\nPor eso estos servicios requieren DevOps: es un sistema distribuido con muchas partes móviles, y adoptarlo sin implementación, supervisión y automatización del ciclo de vida es buscar problemas. Y suele ir con la nube, que ofrece pago por uso según demanda y recursos como servicios gestionados. El costo es complejidad de gestión, overhead de comunicación y más esfuerzo de pruebas y monitoreo, además de infraestructura adicional.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Contenedores, Docker y Kubernetes; Gateways de API",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 27"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Patrones de descubrimiento de servicios",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 29"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Escalado preciso; desafíos; microservicios y DevOps",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 25-26"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Servicios de microservicios y nube",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 28-29"
+        },
+        {
+          "unidad": "Presentación de Microservicios (el número de unidad no se lee en la portada)",
+          "tema": "Escalabilidad vertical y horizontal; Monolitos vs Microservicios; ventajas y desventajas",
+          "documento": "Programación III · Back End — Microservicios (presentación, 2025)"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "titulo": "Encontrá los errores: integración de un servicio con sistemas externos",
+      "tipo": "diagrama-error",
+      "tema_principal": "Integración de servicios externos en Spring Boot",
+      "unidad_tema_principal": "Unidad Temática N°4 — Microservicios con SpringBoot",
+      "temas_cruzados": [
+        "Consumo de API REST vs servicios SOAP",
+        "Acceso a bases de datos con Spring Data",
+        "Autenticación y autorización con Spring Security",
+        "Patrón adaptador"
+      ],
+      "pregunta": "El servicio de `Pedidos` de una tienda se integra con un servicio de pagos que expone una API REST, con un sistema de facturación que expone un servicio SOAP, con un proveedor externo de autenticación (OAuth/SAML) y con una base de datos externa. El diagrama parece razonable, pero asigna mal la herramienta de Spring a tres de esas integraciones.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá por qué cada herramienta no corresponde a esa integración.",
+        "¿Cómo reasignarías las herramientas y qué criterio usarías para elegir cuál va con cada sistema externo?",
+        "Cada integración suma un punto de acoplamiento y de posible falla: ¿qué ventaja tiene aislar cada una detrás de un adaptador y qué debería pasar si un servicio externo tarda o cae?"
+      ],
+      "diagrama": {
+        "titulo": "Integraciones de Pedidos (versión a revisar)",
+        "nodos": [
+          {
+            "id": "ped",
+            "label": "Servicio Pedidos",
+            "col": 0,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "wc",
+            "label": "WebClient / RestTemplate",
+            "col": 1,
+            "row": 0,
+            "tipo": "otro"
+          },
+          {
+            "id": "pag",
+            "label": "Pagos (API REST externa)",
+            "col": 2,
+            "row": 0,
+            "tipo": "otro"
+          },
+          {
+            "id": "fact",
+            "label": "Facturación (SOAP, WSDL)",
+            "col": 2,
+            "row": 1,
+            "tipo": "otro"
+          },
+          {
+            "id": "jpa",
+            "label": "Spring Data JPA",
+            "col": 1,
+            "row": 2,
+            "tipo": "otro"
+          },
+          {
+            "id": "idp",
+            "label": "Proveedor OAuth / SAML",
+            "col": 2,
+            "row": 2,
+            "tipo": "otro"
+          },
+          {
+            "id": "sec",
+            "label": "Spring Security",
+            "col": 1,
+            "row": 3,
+            "tipo": "otro"
+          },
+          {
+            "id": "bd",
+            "label": "Base de datos externa",
+            "col": 2,
+            "row": 3,
+            "tipo": "db"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "ped",
+            "a": "wc"
+          },
+          {
+            "de": "ped",
+            "a": "jpa"
+          },
+          {
+            "de": "ped",
+            "a": "sec"
+          },
+          {
+            "de": "wc",
+            "a": "pag",
+            "label": "REST"
+          },
+          {
+            "de": "wc",
+            "a": "fact",
+            "label": "SOAP",
+            "error": true
+          },
+          {
+            "de": "jpa",
+            "a": "idp",
+            "label": "login",
+            "error": true
+          },
+          {
+            "de": "sec",
+            "a": "bd",
+            "label": "datos",
+            "error": true
+          }
+        ],
+        "errores": [
+          "WebClient / RestTemplate se usan para consumir APIs REST; un servicio SOAP se integra con bibliotecas como Apache CXF o Spring Web Services, que generan el código necesario a partir de la descripción del servicio (WSDL).",
+          "Spring Data JPA sirve para acceder a bases de datos, no para autenticar contra un proveedor externo: la autenticación y la autorización las gestiona Spring Security, que se integra con proveedores externos como OAuth o SAML.",
+          "Spring Security no es el mecanismo de acceso a la base de datos externa: para eso se usa Spring Data JPA o Spring Data JDBC."
+        ]
+      },
+      "criterios_minimos": [
+        "REST: RestTemplate o WebClient",
+        "SOAP: Apache CXF o Spring Web Services, a partir del WSDL",
+        "base de datos externa: Spring Data JPA o Spring Data JDBC",
+        "autenticación y autorización: Spring Security, con proveedores externos (OAuth, SAML)",
+        "la herramienta se elige según el tipo de sistema o protocolo con el que se integra",
+        "patrón adaptador: convierte relaciones entre clases u objetos incompatibles (por ejemplo ante API de terceros)",
+        "ante la falla de un externo: reintentos y recuperación (@Retryable / @Recover), circuit breaker, respuestas degradadas"
+      ],
+      "respuesta_modelo": "Hay tres errores, y en los tres la herramienta no corresponde al tipo de sistema. (1) `WebClient` o `RestTemplate` se usan para consumir APIs REST; el sistema de facturación expone un servicio SOAP, que se integra con bibliotecas como Apache CXF o Spring Web Services, las cuales generan el código necesario a partir de la descripción del servicio (WSDL). (2) Spring Data JPA se usa para acceder a bases de datos, no para autenticarse ante un proveedor: eso lo gestiona Spring Security, que ofrece autenticación de usuarios, autorización basada en roles e integración con proveedores externos como OAuth o SAML. (3) Spring Security tampoco es el camino hacia la base de datos externa: para eso se usa Spring Data JPA o Spring Data JDBC.\n\nPara corregirlo, el criterio es mirar con qué se integra: una API REST va con `WebClient`/`RestTemplate`, un servicio SOAP con CXF o Spring Web Services, una base de datos con Spring Data JPA o JDBC y la identidad con Spring Security.\n\nCada integración agrega acoplamiento y un punto de falla. Aislarlas con un patrón adaptador, que convierte las relaciones entre clases u objetos incompatibles (por ejemplo, para depender de una API de terceros), evita que el resto del servicio conozca los detalles de cada una. Y si un externo tarda o cae, corresponde aplicar reintentos para errores temporales (`@Retryable`), un circuit breaker para no insistir con un servicio que sigue fallando y una recuperación (`@Recover`) que dé una respuesta degradada en lugar de fallar por completo.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Integración de servicios externos: REST, SOAP, bases de datos, autenticación y autorización",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 14-15"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Manipulación de datos con Spring Data JPA y Spring JDBC",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 13-14"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Patrones de microservicios del adaptador",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "pp. 29-30"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Anotaciones @Retryable y @Recover",
+          "documento": "Programación III · Back End — Unidad Temática N°4: Microservicios con SpringBoot (Material de Estudio)",
+          "paginas": "p. 20"
+        },
+        {
+          "unidad": "Presentación de Microservicios (el número de unidad no se lee en la portada)",
+          "tema": "Tolerancia a fallos y gestión de errores: circuit breaker, reintentos, respuestas degradadas",
+          "documento": "Programación III · Back End — Microservicios (presentación, 2025)"
+        }
+      ]
+    }
+  ]
+}

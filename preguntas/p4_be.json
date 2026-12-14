@@ -1,0 +1,3143 @@
+{
+  "titulo": "Preguntero de final v5 — Programación IV · Back End",
+  "materia": "Programación IV · Back End",
+  "descripcion": "Banco de 20 preguntas (v4): tema principal fuerte cruzado con otros temas, con diagramas de arquitectura para completar y para encontrar errores.",
+  "total": 30,
+  "preguntas": [
+    {
+      "id": 1,
+      "titulo": "Separar o no separar: monolito, microservicios y escalado dirigido",
+      "tipo": "desarrollo",
+      "tema_principal": "Monolito vs microservicios: cuándo conviene distribuir",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Escalabilidad vertical, horizontal y elasticidad",
+        "Límites por dominio (DDD, bounded context)",
+        "Costos de lo distribuido: latencia y fallo parcial",
+        "Database per service"
+      ],
+      "pregunta": "Una tienda online corre como un único artefacto. Durante el Hot Sale, la generación de facturas en PDF consume tanta CPU que toda la tienda se pone lenta, porque corre en el mismo proceso que las ventas. El equipo, de dos desarrolladores, discute migrar a microservicios: uno propone «un servicio por cada tabla» y otro, separar solo la facturación.",
+      "consignas": [
+        "Explicá por qué en el monolito el pico de facturación degrada toda la tienda y compará cómo se escalaría en el monolito (vertical o replicando el artefacto) frente al escalado dirigido de los microservicios.",
+        "¿Por qué «un servicio por tabla» es una razón floja para separar, mientras que separar la facturación sí puede justificarse? Relacionalo con los límites por dominio (bounded context).",
+        "Justificá qué costos nuevos aparecen al distribuir y por qué un monolito modular puede ser una opción razonable para este equipo."
+      ],
+      "criterios_minimos": [
+        "monolito: un solo artefacto; un módulo no se puede escalar en forma aislada",
+        "escala vertical (más recursos, límite práctico) vs horizontal (más instancias)",
+        "microservicios: escalado horizontal dirigido solo de lo que tiene carga",
+        "razones válidas: escalar distinto, aislar fallos, ritmo de cambio y equipo propio",
+        "límites por capacidad de negocio (bounded context), no por tablas ni capas técnicas; evitar nanoservicios",
+        "cada servicio dueño de sus datos (database per service)",
+        "costos: latencia de red, fallo parcial, consistencia eventual, más operación",
+        "monolito modular: módulos con límites claros, un proceso, transacciones ACID"
+      ],
+      "respuesta_modelo": "En una arquitectura monolítica todos los procesos se ejecutan como un único artefacto: si un módulo tiene un pico de demanda, la forma usual de escalar es replicar todo el artefacto (escala horizontal) o darle más recursos a la instancia (escala vertical, que tiene un límite práctico y puede volverse costosa). No se puede escalar la facturación en forma aislada, y por eso su consumo de CPU arrastra a las ventas. En microservicios cada servicio se ejecuta de forma independiente y escala horizontalmente de manera dirigida: se agregan instancias solo del servicio que enfrenta la carga, y la elasticidad permite reducirlas cuando el tráfico baja.\n\nSeparar por tabla es una razón floja: los límites deben surgir del dominio, de una capacidad de negocio dentro de un bounded context, y no de la estructura técnica; dividir mal lleva a nanoservicios que generan más sobrecarga que valor. La facturación sí tiene razones medibles: escala distinto, conviene aislar su fallo para seguir vendiendo y cambia a su propio ritmo. A cambio, distribuir trae latencia de red, fallos parciales, consistencia eventual entre bases propias y más costo operativo (observabilidad, despliegues, seguridad). Para un equipo chico, un monolito modular —módulos con límites claros, un solo proceso, llamadas locales y transacciones ACID— evita esos costos mientras no aparezca una razón concreta para separar.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Monolitos vs Microservicios",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 6"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Escalabilidad: vertical, horizontal y elasticidad",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 7-9"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Especializados: límites correctos de dominio; DDD: problemas al dividir el sistema",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 5-6, 35"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Desventajas de la arquitectura de microservicios",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 10-11"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Razones válidas para separar, monolito modular y una base por servicio",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Cinco ideas que atraviesan toda la compra / ¿Hacía falta distribuir?»"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titulo": "Contenedores o máquinas virtuales: qué se comparte y qué se gana",
+      "tipo": "desarrollo",
+      "tema_principal": "Docker vs virtualización clásica",
+      "unidad_tema_principal": "Unidad Temática N°3 — Docker",
+      "temas_cruzados": [
+        "Escalabilidad horizontal",
+        "Portabilidad de imágenes",
+        "WSL como base de Docker en Windows",
+        "Aislamiento"
+      ],
+      "pregunta": "Una organización corre cada servicio en su propia máquina virtual sobre un hipervisor. Cada vez que el catálogo tiene un pico, levantar una VM nueva lleva minutos. Además, los desarrolladores trabajan en Windows y se quejan de que lo que anda en su máquina falla en el servidor. Se propone pasar a contenedores Docker.",
+      "consignas": [
+        "Compará una VM y un contenedor en cómo usan el kernel y cómo se asignan los recursos, y explicá por qué eso cambia el tiempo de inicio y la facilidad para escalar horizontalmente.",
+        "¿Por qué se dice que una VM ofrece un aislamiento más profundo que un contenedor, si Docker también aísla los procesos?",
+        "Explicá cómo la imagen de Docker ataca el problema de «funciona en mi máquina» y qué papel cumple WSL para que los desarrolladores en Windows trabajen con ese mismo entorno."
+      ],
+      "criterios_minimos": [
+        "VM: hipervisor; cada VM con su propio SO y kernel",
+        "contenedor: proceso del anfitrión que comparte su kernel",
+        "VM: recursos asignados de antemano; contenedor: asignación dinámica",
+        "contenedores inician en segundos → escalado horizontal rápido",
+        "aislamiento con tecnologías del kernel de Linux vs SO separado en la VM",
+        "imagen con código, runtime, bibliotecas y configuración: portable entre entornos",
+        "WSL: distribución Linux en Windows sin la sobrecarga de una VM tradicional; se prepara antes de Docker Desktop"
+      ],
+      "respuesta_modelo": "En la virtualización clásica un hipervisor crea y gestiona las VMs, y cada una ejecuta su propio sistema operativo con su kernel: hay duplicación de recursos, el hipervisor los asigna de antemano aunque no se usen y arrancar implica cargar un SO completo. Un contenedor, en cambio, es un proceso (o conjunto de procesos) del anfitrión que comparte su kernel; los recursos se asignan dinámicamente a medida que los necesita y el inicio lleva segundos. Por eso, ante un pico del catálogo, replicar contenedores según la demanda es mucho más rápido y eficiente que levantar VMs.\n\nEl aislamiento de Docker se logra con tecnologías del kernel de Linux que reducen la interferencia entre contenedores, pero todos comparten ese kernel; la VM ejecuta un sistema operativo separado y por eso su aislamiento es más profundo. La imagen empaqueta código, runtime, bibliotecas, variables de entorno y configuración, así que se ejecuta igual en desarrollo, pruebas o producción y elimina el «funciona en mi máquina». En Windows, WSL permite instalar una distribución de Linux y usar sus herramientas directamente, sin la sobrecarga de una VM tradicional ni arranque dual, y es el requisito que se prepara antes de instalar Docker Desktop.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Virtualización clásica; Docker y contenedores",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "pp. 2-3"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Diferencias entre Docker y virtualización clásica; ¿Utiliza Docker virtualización?",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "pp. 4-6"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Imágenes de Docker; beneficios (aislamiento, consistencia, portabilidad)",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "pp. 8, 11"
+        },
+        {
+          "unidad": "Anexo Nº1",
+          "tema": "Docker; instalación de WSL",
+          "documento": "Programación IV · Back End — Anexo Nº1: Docker (Material de Estudio)",
+          "paginas": "pp. 2-3"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Escalabilidad horizontal",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 8"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titulo": "De un .jar a una imagen liviana: capas, multi-stage y Distroless",
+      "tipo": "desarrollo",
+      "tema_principal": "Construcción de imágenes Docker",
+      "unidad_tema_principal": "Unidad Temática N°3 — Docker",
+      "temas_cruzados": [
+        "Caché de capas",
+        "Multi-stage build y Distroless",
+        "Empaquetado inmutable en CI/CD",
+        "Versionado y rollback"
+      ],
+      "pregunta": "La imagen de checkout parte de una imagen con JDK completo e incluye Maven y todas las herramientas que se usaron para compilar: pesa varios cientos de MB y cada build tarda como si empezara de cero. Las imágenes se publican sin versión y, cuando algo falla en producción, alguien entra al contenedor con bash para investigar.",
+      "consignas": [
+        "Explicá cómo el modelo de capas y la caché de Docker evitan repetir trabajo cuando solo cambia una parte del Dockerfile.",
+        "Compará la imagen actual con una Distroless obtenida con multi-stage build: qué queda en cada etapa y qué se gana y se pierde en tamaño, seguridad y depuración.",
+        "¿Por qué en un pipeline conviene que la imagen sea un artefacto inmutable y etiquetado con versión, y cómo eso facilita un rollback?"
+      ],
+      "criterios_minimos": [
+        "cada instrucción del Dockerfile crea una capa",
+        "las capas sin cambios se reutilizan desde la caché local",
+        "multi-stage: stage de build con Maven/Gradle; stage de runtime solo con el .jar",
+        "Distroless: solo el runtime, sin shell ni utilidades (bash, apt, curl)",
+        "menos componentes = menos superficie de ataque y CVEs; decenas de MB",
+        "depuración difícil: sin docker exec bash; requiere logs y observabilidad",
+        "artefacto inmutable: lo que se prueba es lo que se despliega",
+        "tag de versión (myapp:1.0.0): trazabilidad y volver a una versión anterior"
+      ],
+      "respuesta_modelo": "Las imágenes siguen un modelo de capas: cada instrucción del Dockerfile crea una capa y, al construir, Docker verifica si esa capa ya existe en la caché local; si sus condiciones no cambiaron, la reutiliza en lugar de volver a descargar paquetes o ejecutar comandos, y solo construye lo que cambió. Con multi-stage build el Dockerfile se divide en etapas: el stage de build usa una imagen completa con Maven o Gradle para compilar y empaquetar el .jar, pero no forma parte del resultado; el stage de runtime copia solo ese artefacto a una imagen Distroless, que contiene únicamente el runtime de Java, sin sistema operativo completo, shell ni utilidades como apt o curl.\n\nLa imagen pasa de cientos a decenas de MB y es más segura y predecible: menos paquetes significa menos superficie de ataque y menos CVEs posibles. Lo que se pierde es la depuración directa: no se puede entrar con `docker exec -it bash`, así que el diagnóstico depende de logs y observabilidad, y por eso es típica de producción. En el pipeline la imagen empaquetada es inmutable: lo que se probó en staging es exactamente lo que se despliega en producción. Etiquetarla con versión (por ejemplo `myapp:1.0.0`) da trazabilidad y permite hacer rollback, es decir, volver a desplegar una versión anterior ya publicada sin reconstruir nada.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Imágenes de Docker y caché en las imágenes",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "pp. 8-9"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Docker Distroless, multi-stage builds y diferencias con un Dockerfile normal",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 12-13"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Empaquetado (Packaging) y Publicación (Release)",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 11-12"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Beneficios de Docker: versionado y rollbacks",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "p. 12"
+        },
+        {
+          "unidad": "Anexo Nº1",
+          "tema": "Docker: contenedores con bibliotecas, herramientas, código y tiempo de ejecución",
+          "documento": "Programación IV · Back End — Anexo Nº1: Docker (Material de Estudio)",
+          "paginas": "p. 2"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titulo": "Encontrá los errores en este entorno con Docker Compose",
+      "tipo": "diagrama-error",
+      "tema_principal": "Docker Compose: redes, volúmenes y servicios",
+      "unidad_tema_principal": "Unidad Temática N°3 — Docker",
+      "temas_cruzados": [
+        "Volúmenes y persistencia",
+        "Docker Network y nombres de servicio",
+        "Distroless y depuración",
+        "Database per service"
+      ],
+      "pregunta": "Para el trabajo práctico de la tienda mínima, un equipo levanta con Docker Compose checkout, products, billing, PostgreSQL, Redis y MinIO. El entorno arranca y responde, pero el diagrama esconde varias decisiones que van a traer problemas.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá qué principio contradice cada uno.",
+        "Explicá cómo la red interna de Compose y los volúmenes resuelven la comunicación y la persistencia en este entorno.",
+        "Justificá cuándo conviene una imagen Distroless y cuándo una imagen normal, según la etapa y la necesidad de depurar."
+      ],
+      "diagrama": {
+        "titulo": "Tienda mínima con Docker Compose (versión a revisar)",
+        "nodos": [
+          {
+            "id": "dbg",
+            "label": "docker exec -it bash",
+            "col": 0,
+            "row": 2,
+            "tipo": "otro",
+            "error": true
+          },
+          {
+            "id": "chk",
+            "label": "checkout (imagen Distroless)",
+            "col": 0,
+            "row": 1,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "prd",
+            "label": "products",
+            "col": 1,
+            "row": 1,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "rds",
+            "label": "redis (reservas y caché)",
+            "col": 1,
+            "row": 0,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "pg",
+            "label": "postgres (esquemas propios)",
+            "col": 2,
+            "row": 1,
+            "tipo": "db"
+          },
+          {
+            "id": "lay",
+            "label": "Datos en capa del contenedor",
+            "col": 2,
+            "row": 2,
+            "tipo": "otro",
+            "error": true
+          },
+          {
+            "id": "bil",
+            "label": "billing",
+            "col": 3,
+            "row": 1,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "mio",
+            "label": "minio (PDF de facturas)",
+            "col": 4,
+            "row": 1,
+            "tipo": "contenedor"
+          },
+          {
+            "id": "vol",
+            "label": "Volumen minio-data",
+            "col": 4,
+            "row": 2,
+            "tipo": "volumen"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "chk",
+            "a": "prd",
+            "label": "IP fija",
+            "error": true
+          },
+          {
+            "de": "prd",
+            "a": "rds"
+          },
+          {
+            "de": "prd",
+            "a": "pg"
+          },
+          {
+            "de": "pg",
+            "a": "lay",
+            "label": "guarda datos",
+            "error": true
+          },
+          {
+            "de": "bil",
+            "a": "pg",
+            "label": "stock",
+            "error": true
+          },
+          {
+            "de": "bil",
+            "a": "mio",
+            "label": "PDF"
+          },
+          {
+            "de": "mio",
+            "a": "vol",
+            "label": "persiste"
+          },
+          {
+            "de": "dbg",
+            "a": "chk",
+            "label": "depurar",
+            "error": true
+          }
+        ],
+        "errores": [
+          "checkout llama a products por una IP fija: dentro de una misma red de Docker los contenedores se comunican usando el nombre del servicio como hostname, y Compose crea esas redes internas justamente para no depender de direcciones IP.",
+          "Los datos de postgres quedan en la capa del contenedor: los contenedores son efímeros y, sin un volumen montado, los datos se pierden cuando el contenedor se elimina o se reemplaza. Hace falta un volumen, como el que sí tiene minio.",
+          "billing lee la tabla de stock de products: compartir el servidor con un esquema por servicio es aceptable, pero nadie debe leer ni escribir las tablas de otro servicio; los datos se piden por su API o por eventos (database per service).",
+          "Se intenta depurar checkout con docker exec -it bash, pero su imagen es Distroless: no tiene shell ni utilidades del sistema, así que la depuración requiere logs y observabilidad (o una imagen normal en desarrollo)."
+        ]
+      },
+      "criterios_minimos": [
+        "misma red de Docker: comunicación por nombre de servicio, no por IP",
+        "Compose crea redes internas; redes distintas aíslan contenedores",
+        "contenedores efímeros; los volúmenes persisten más allá de su ciclo de vida",
+        "volúmenes: persistencia, compartición, backup y restauración",
+        "database per service: esquema propio y nadie lee tablas ajenas; datos por API o eventos",
+        "Distroless: sin shell; depuración por logs y observabilidad; típica de producción",
+        "imagen normal: desarrollo o debugging frecuente"
+      ],
+      "respuesta_modelo": "Hay cuatro fallos. checkout llama a products por IP fija: dentro de una red de Docker los contenedores se comunican usando el nombre del servicio como hostname, y Compose crea esas redes internas para no depender de direcciones IP. Los datos de postgres quedan en la capa del contenedor: los contenedores son efímeros y, sin un volumen montado, los datos se pierden cuando el contenedor se elimina o se reemplaza; minio, en cambio, persiste en un volumen. billing lee la tabla de stock de products: compartir el servidor con un esquema por servicio es aceptable, pero leer las tablas de otro servicio recrea dependencias ocultas; los datos se piden por API o eventos. Y se intenta entrar con `docker exec -it bash` a una imagen Distroless, que no tiene shell.\n\nCompose define en un solo archivo los servicios, las redes y los volúmenes: la red interna permite usar nombres de servicio y aísla lógicamente a los contenedores de los que están en otras redes, y los volúmenes son puntos de montaje que conservan los datos más allá del ciclo de vida del contenedor y facilitan el backup y la restauración. La imagen Distroless es más liviana, segura y predecible porque solo trae el runtime, lo que la hace típica de producción; a cambio no se puede acceder con una shell y el diagnóstico depende de logs y observabilidad. Para desarrollo o entornos con depuración frecuente, una imagen normal con bash y utilidades resulta más práctica.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Volumen de Docker y Docker Network",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "pp. 9-11"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Docker Compose: características y estructura",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "pp. 13-15"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Diferencias entre Dockerfile «normal» y Dockerfile «Distroless»",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 13"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Database Per Service",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 31"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Infraestructura local con docker-compose (PostgreSQL, Redis, Kafka, MinIO, Keycloak)",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Trabajo práctico: la tienda mínima»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Una base por servicio: otro esquema en el mismo servidor, pero nadie más lee esas tablas",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «¿Hacía falta distribuir?»"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titulo": "Completá el diagrama: quién filtra, quién gobierna y quién adapta",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Reverse proxy vs API Gateway vs BFF",
+      "unidad_tema_principal": "Anexo N°2 — Reverse Proxy, BFF y API Gateway",
+      "temas_cruzados": [
+        "Cadena de responsabilidad en el borde",
+        "Un BFF por canal",
+        "Gateway delgado («monolito en la puerta»)",
+        "Composición de respuestas y chattiness"
+      ],
+      "pregunta": "Una plataforma tiene un sitio web y una app móvil que consumen los microservicios de usuarios, pedidos y notificaciones. Para mostrar el «perfil del usuario», la app hoy llama a los tres servicios por separado. El diagrama muestra la arquitectura propuesta, con dos piezas del borde ocultas.",
+      "consignas": [
+        "¿Qué va en cada «?» y por qué no da lo mismo cuál de las dos piezas se ubica en la frontera?",
+        "Explicá qué gana la app móvil con su BFF frente a llamar a los tres servicios, y por qué conviene un BFF por canal y no uno compartido.",
+        "Justificá por qué ni el gateway ni el BFF deberían contener reglas del dominio, aunque los dos estén delante de los microservicios."
+      ],
+      "diagrama": {
+        "titulo": "Perfil del usuario: del cliente a los microservicios",
+        "nodos": [
+          {
+            "id": "web",
+            "label": "Sitio web",
+            "col": 0,
+            "row": 0,
+            "tipo": "cliente"
+          },
+          {
+            "id": "app",
+            "label": "App móvil",
+            "col": 0,
+            "row": 2,
+            "tipo": "cliente"
+          },
+          {
+            "id": "rp",
+            "label": "Reverse proxy (Nginx)",
+            "col": 1,
+            "row": 1,
+            "tipo": "proxy",
+            "oculto": true,
+            "pista": "frontera técnica"
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway",
+            "col": 2,
+            "row": 1,
+            "tipo": "gateway",
+            "oculto": true,
+            "pista": "punto de control"
+          },
+          {
+            "id": "bw",
+            "label": "BFF Web",
+            "col": 3,
+            "row": 0,
+            "tipo": "proxy"
+          },
+          {
+            "id": "bm",
+            "label": "BFF Mobile",
+            "col": 3,
+            "row": 1,
+            "tipo": "proxy"
+          },
+          {
+            "id": "usr",
+            "label": "Servicio usuarios",
+            "col": 4,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "ped",
+            "label": "Servicio pedidos",
+            "col": 4,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "not",
+            "label": "Servicio notificaciones",
+            "col": 4,
+            "row": 2,
+            "tipo": "servicio"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "web",
+            "a": "rp"
+          },
+          {
+            "de": "app",
+            "a": "rp"
+          },
+          {
+            "de": "rp",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "bw"
+          },
+          {
+            "de": "gw",
+            "a": "bm"
+          },
+          {
+            "de": "bw",
+            "a": "usr"
+          },
+          {
+            "de": "bw",
+            "a": "ped"
+          },
+          {
+            "de": "bm",
+            "a": "usr"
+          },
+          {
+            "de": "bm",
+            "a": "ped"
+          },
+          {
+            "de": "bm",
+            "a": "not"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "reverse proxy: infraestructura pura (balanceo, SSL, ocultar direcciones, compresión, caché estática); no sabe de negocio",
+        "API Gateway: punto central de control; valida tokens, limita tráfico, transforma requests, corta circuitos, deja trazas",
+        "reverse proxy en la frontera, gateway como control central, BFF por canal",
+        "BFF: traductor a medida del canal; petición simple → resultado consolidado",
+        "sin BFF: más latencia, más contratos y más código en el cliente (N llamadas → 1)",
+        "un BFF por canal; uno compartido se vuelve un mini-monolito",
+        "gateway delgado: no ser un «monolito en la puerta»",
+        "BFF: lógica ligera para la experiencia, sin reglas de dominio ni persistencia de negocio"
+      ],
+      "respuesta_modelo": "El primer «?» es el reverse proxy, por ejemplo Nginx: va en la frontera porque su trabajo es infraestructura pura —balancear carga, manejar certificados SSL, ocultar direcciones internas, comprimir respuestas y cachear contenido estático— y no sabe nada del negocio, como el portero que solo facilita la llegada. El segundo es el API Gateway, el punto central de control que decide si una petición pasa o no: valida tokens, aplica límites de tráfico, transforma requests, abre o corta circuitos ante fallos y deja trazas. No da lo mismo el orden porque el proxy resuelve lo técnico de la entrada para todo el tráfico, mientras que el gateway gobierna con reglas transversales antes de que la petición llegue a los BFF y a los servicios de dominio.\n\nSin BFF la app tendría que hacer tres llamadas, con más latencia, más contratos que mantener y más código en el cliente; con él envía una petición simple y recibe un resultado ya consolidado, listo para la pantalla, con solo los datos que ese canal necesita. Conviene un BFF por canal porque cada interfaz tiene necesidades distintas; uno compartido termina siendo un mini-monolito. Ninguno debe centralizar reglas del dominio: el gateway se mantiene delgado para no volverse un «monolito en la puerta», y el BFF puede tener lógica ligera orientada a la experiencia, pero sin reglas de negocio ni persistencia, que permanecen en los microservicios. Así los tres conviven como una cadena de responsabilidad clara.",
+      "fuentes": [
+        {
+          "unidad": "Anexo N°2 (el pie de página dice «Anexo - U2»)",
+          "tema": "Introducción; Reverse Proxy; BFF; API Gateway",
+          "documento": "Programación IV · Back End — Anexo N°2: Diferenciación entre Reverse Proxy, BFF y API Gateway (Material de Estudio)",
+          "paginas": "pp. 2-3"
+        },
+        {
+          "unidad": "Anexo N°2 (el pie de página dice «Anexo - U2»)",
+          "tema": "Diferencias clave; ¿Pueden convivir estos tres patrones?",
+          "documento": "Programación IV · Back End — Anexo N°2: Diferenciación entre Reverse Proxy, BFF y API Gateway (Material de Estudio)",
+          "paginas": "pp. 4-5"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "API Gateway: funciones y límite funcional (antipatrones)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 20-22"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "BFF: funciones, posicionamiento en la arquitectura y antipatrones",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 24-26"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "titulo": "Encontrá los errores: responsabilidades mezcladas delante y detrás de los servicios",
+      "tipo": "diagrama-error",
+      "tema_principal": "Responsabilidades del borde en microservicios",
+      "unidad_tema_principal": "Anexo N°2 — Reverse Proxy, BFF y API Gateway",
+      "temas_cruzados": [
+        "Reverse proxy vs API Gateway",
+        "Límite funcional del BFF",
+        "Database per service",
+        "Gateway delgado"
+      ],
+      "pregunta": "Una plataforma de delivery presenta esta arquitectura para su sitio web y su app móvil. Cada tipo de pieza existe en una arquitectura madura, pero a varias se les asignaron responsabilidades que no les corresponden.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá por qué cada responsabilidad está mal ubicada.",
+        "¿Dónde debería vivir cada una de las responsabilidades mal asignadas y por qué?",
+        "¿Por qué separar estas responsabilidades permite que los tres componentes del borde convivan, en lugar de tener que elegir uno solo?"
+      ],
+      "diagrama": {
+        "titulo": "Plataforma de delivery (versión a revisar)",
+        "nodos": [
+          {
+            "id": "web",
+            "label": "Sitio web",
+            "col": 0,
+            "row": 0,
+            "tipo": "cliente"
+          },
+          {
+            "id": "app",
+            "label": "App móvil",
+            "col": 0,
+            "row": 2,
+            "tipo": "cliente"
+          },
+          {
+            "id": "rp",
+            "label": "Proxy inverso: valida JWT",
+            "col": 1,
+            "row": 1,
+            "tipo": "proxy",
+            "error": true
+          },
+          {
+            "id": "gw",
+            "label": "Gateway: «máx 3 por oferta»",
+            "col": 2,
+            "row": 1,
+            "tipo": "gateway",
+            "error": true
+          },
+          {
+            "id": "bw",
+            "label": "BFF Web",
+            "col": 3,
+            "row": 0,
+            "tipo": "proxy"
+          },
+          {
+            "id": "bm",
+            "label": "BFF Mobile + BD de carritos",
+            "col": 3,
+            "row": 2,
+            "tipo": "proxy",
+            "error": true
+          },
+          {
+            "id": "ped",
+            "label": "Servicio pedidos",
+            "col": 4,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "dbu",
+            "label": "BD de usuarios",
+            "col": 4,
+            "row": 2,
+            "tipo": "db"
+          },
+          {
+            "id": "usr",
+            "label": "Servicio usuarios",
+            "col": 4,
+            "row": 3,
+            "tipo": "servicio"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "web",
+            "a": "rp"
+          },
+          {
+            "de": "app",
+            "a": "rp"
+          },
+          {
+            "de": "rp",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "bw"
+          },
+          {
+            "de": "gw",
+            "a": "bm"
+          },
+          {
+            "de": "bw",
+            "a": "ped"
+          },
+          {
+            "de": "bm",
+            "a": "ped"
+          },
+          {
+            "de": "bm",
+            "a": "usr"
+          },
+          {
+            "de": "usr",
+            "a": "dbu"
+          },
+          {
+            "de": "ped",
+            "a": "dbu",
+            "label": "lee directo",
+            "error": true
+          }
+        ],
+        "errores": [
+          "El reverse proxy valida JWT: es infraestructura pura (balanceo, SSL, ocultar direcciones, compresión, caché estática) y no sabe de negocio; decidir si una petición pasa y validar tokens es tarea del API Gateway.",
+          "El gateway aplica la regla «máximo 3 unidades por oferta»: es una regla del dominio; el gateway debe ser delgado y gestionar reglas transversales. Si vive ahí, otro camino de entrada puede saltearla, cada cambio de negocio obliga a desplegar el gateway y se convierte en un «monolito en la puerta».",
+          "El BFF Mobile guarda carritos en su propia base: el BFF no debe implementar reglas de dominio ni persistir datos de negocio; su foco es la presentación y la composición de respuestas.",
+          "El servicio de pedidos lee directamente la base de usuarios: con database per service nadie accede a la base de otro servicio; la única forma de consultar esos datos es la API o los eventos de usuarios."
+        ]
+      },
+      "criterios_minimos": [
+        "reverse proxy: infraestructura pura, no sabe de negocio",
+        "API Gateway: valida tokens y limita tráfico; punto central de control y seguridad",
+        "gateway delgado: reglas transversales, no reglas de dominio («monolito en la puerta»)",
+        "BFF: presentación y composición; no persiste datos de negocio ni aplica reglas de dominio",
+        "database per service: nadie accede a la base de otro; API o eventos",
+        "cadena de responsabilidad: proxy en la frontera, gateway central, BFF por canal"
+      ],
+      "respuesta_modelo": "Hay cuatro fallos. El reverse proxy valida JWT, pero es infraestructura pura: balancea, maneja SSL, oculta direcciones internas, comprime y cachea contenido estático, sin saber nada del negocio; decidir si una petición pasa (validar tokens, limitar tráfico) le corresponde al API Gateway. El gateway, a su vez, aplica la regla «máximo 3 unidades por oferta»: es una regla del dominio, y si vive en el gateway otro camino de entrada puede saltearla y cada cambio de negocio obliga a desplegarlo; el gateway debe ser delgado y gestionar solo reglas transversales. El BFF Mobile guarda carritos en su base, cuando no debe persistir datos de negocio ni implementar reglas de dominio. Y pedidos lee la base de usuarios, lo que rompe database per service.\n\nCorregido, la validación de tokens pasa al gateway; la regla de las ofertas, al servicio de dominio correspondiente; los carritos, a un servicio que sea su dueño; y pedidos obtiene los datos del usuario por la API o los eventos de usuarios. Separar así permite que los tres patrones convivan como una cadena de responsabilidad: el reverse proxy en la frontera, con balanceo, cacheo, enrutamiento y SSL; el API Gateway como punto central de control, con seguridad, monitoreo y resiliencia; y un BFF por canal que adapta y compone la información. La clave es no intentar que uno haga el trabajo de otro.",
+      "fuentes": [
+        {
+          "unidad": "Anexo N°2 (el pie de página dice «Anexo - U2»)",
+          "tema": "Reverse Proxy; API Gateway; ¿Por qué se confunden?",
+          "documento": "Programación IV · Back End — Anexo N°2: Diferenciación entre Reverse Proxy, BFF y API Gateway (Material de Estudio)",
+          "paginas": "pp. 2-3"
+        },
+        {
+          "unidad": "Anexo N°2 (el pie de página dice «Anexo - U2»)",
+          "tema": "Diferencias clave; ¿Pueden convivir estos tres patrones?",
+          "documento": "Programación IV · Back End — Anexo N°2: Diferenciación entre Reverse Proxy, BFF y API Gateway (Material de Estudio)",
+          "paginas": "pp. 4-5"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "API Gateway: límite funcional del gateway (antipatrones)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 22"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "BFF: límite funcional (antipatrones)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 26"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Database Per Service",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 31"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Qué hace y qué no hace cada pieza; el gateway no valida reglas de negocio",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Perímetro, gateway y BFF»"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "titulo": "Cuando exchange se cae: timeouts, reintentos y circuit breaker",
+      "tipo": "desarrollo",
+      "tema_principal": "Tolerancia a fallos en llamadas síncronas",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Reintentos con backoff + jitter e idempotencia",
+        "Estados del circuit breaker",
+        "Respuestas degradadas (fallbacks)",
+        "Políticas del cliente HTTP"
+      ],
+      "pregunta": "products consulta a exchange la cotización para mostrar precios en pesos, y CheckOut valida el stock en products antes de confirmar. Un día exchange se cae: cada compra espera 2 s de timeout, reintenta tres veces y falla, y cuando exchange intenta levantarse, la avalancha de pedidos lo vuelve a tumbar. Un desarrollador propone reintentar «hasta que responda».",
+      "consignas": [
+        "Explicá por qué reintentar sin límite empeora el problema y qué condiciones tiene que cumplir un reintento para ser seguro.",
+        "Explicá cómo el circuit breaker pasa por sus estados cerrado, abierto y semiabierto, y por qué no reemplaza a los timeouts.",
+        "Justificá por qué para la cotización existe una respuesta degradada razonable y para la validación de stock no."
+      ],
+      "criterios_minimos": [
+        "reintentos sin control: tormenta de peticiones, efecto dominó, saturan la red",
+        "reintentar solo errores transitorios (5xx, timeout), no errores 4xx",
+        "solo operaciones idempotentes; exponential backoff + jitter y límite de intentos",
+        "cerrado: acumula fallos en una ventana; abierto: falla rápido sin llamar; semiabierto: llamadas de prueba",
+        "el breaker no sustituye a los timeouts: timeouts y deadlines en toda llamada remota",
+        "retry reintenta; breaker bloquea tras detectar inestabilidad",
+        "fallback de cotización: última conocida reciente, avisando precio aproximado",
+        "stock: no hay fallback seguro; fallar rápido"
+      ],
+      "respuesta_modelo": "Reintentar sin control solo agrava la falla: se satura la red, se genera una tormenta de peticiones y el servicio que intenta recuperarse vuelve a caer (efecto dominó). Un reintento es seguro cuando el error es transitorio (5xx, timeout, o un 429 respetando Retry-After) y no de negocio o validación (4xx), cuando la operación es idempotente y cuando se hace con exponential backoff + jitter y un máximo de intentos, para que miles de clientes no reintenten en el mismo instante. El circuit breaker complementa esto: en estado cerrado deja pasar las llamadas y acumula fallos o llamadas lentas en una ventana; si superan un umbral pasa a abierto y falla rápido sin llamar durante un tiempo; después, en semiabierto, deja pasar unas pocas solicitudes de prueba y vuelve a cerrado si andan o a abierto si fallan.\n\nEl breaker no reemplaza a los timeouts: sin un tiempo máximo de espera, una llamada lenta retiene recursos indefinidamente, y el breaker solo reacciona después de observar fallos o lentitud. Por eso se definen siempre timeouts y deadlines en cada llamada remota, y el reintento se combina con el breaker: uno insiste ante lo pasajero y el otro deja de insistir ante lo persistente. Degradar es una decisión de negocio: para la cotización se puede usar la última conocida, si es reciente, avisando que el precio en pesos es aproximado; para el stock no hay fallback seguro, porque vender sin validar puede vender lo que no hay, así que corresponde fallar rápido y pedir que se intente en unos segundos.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Tolerancia a fallos: circuit breaker, fallbacks, colas y reintentos, timeouts",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 11-12"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Circuit Breaker: estados, buenas prácticas y diferencias con otros mecanismos",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 17-19"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Responsabilidades principales; resiliencia desde el cliente; malas prácticas",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 3-5"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Timeouts, qué se reintenta, circuit breaker y degradación",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Cuando la red falla: timeouts, reintentos y circuit breaker»"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "titulo": "Un cambio de firma que rompe al consumidor: capa Client y contratos",
+      "tipo": "desarrollo",
+      "tema_principal": "Comunicación entre servicios mediante clientes HTTP",
+      "unidad_tema_principal": "Anexo — Clientes HTTP y Docker Distroless",
+      "temas_cruzados": [
+        "Mapeo de errores 4xx/5xx",
+        "Contratos versionados y tolerant reader",
+        "Anti-Corruption Layer (context mapping)",
+        "Observabilidad desde el cliente"
+      ],
+      "pregunta": "El servicio orders necesita datos del servicio users. Para avanzar rápido, el equipo importó los DTOs de users y llama directamente a su controller desde distintas clases. Hoy users empezó a exigir un campo nuevo (`country`) en uno de sus endpoints y orders recibe `400 Bad Request`; ayer, en cambio, users estaba sobrecargado y devolvía `503`.",
+      "consignas": [
+        "¿Por qué la comunicación debería pasar por una capa Client dentro del Service y no por llamadas directas al controller del otro servicio?",
+        "Explicá cómo debería reaccionar el cliente ante el `400` y ante el `503`, y por qué no se tratan igual.",
+        "Compará importar los DTOs de users con depender de un contrato explícito y versionado leído con tolerant reader: ¿qué pasa en cada caso cuando users cambia?"
+      ],
+      "criterios_minimos": [
+        "el controller está pensado para el mundo externo, no para llamadas internas",
+        "capa Client: construye la request, maneja la respuesta, aísla timeouts, reintentos y autenticación",
+        "el dominio define el «qué»; el cliente resuelve el «cómo»",
+        "4xx: no se reintenta; se traduce a un error de negocio (400: datos inválidos)",
+        "5xx o timeout: reintento acotado con backoff; si persiste, circuit breaker y fallback",
+        "copiar DTOs crea dependencia: un cambio de campo rompe sin aviso",
+        "contratos explícitos y versionados, compatibilidad hacia atrás, tolerant reader",
+        "Anti-Corruption Layer: capa de traducción que protege el modelo propio"
+      ],
+      "respuesta_modelo": "Llamar al controller de otro servicio rompe el diseño: el controller está pensado para el mundo externo, no para llamadas internas. Entre microservicios la comunicación pasa por una capa Client dentro del Service, que construye la request (URL, headers, serialización), maneja la respuesta, traduce los errores remotos a errores de negocio y aísla detalles técnicos como timeouts, reintentos y autenticación para que el resto del código no los repita: el dominio define qué se necesita y el cliente resuelve cómo se llama. Así el flujo queda ordenado, trazable y fácil de probar, y el cliente puede registrar en cada llamada el método, la URL, la latencia, el status y el traceId.\n\nAnte un 4xx el cliente no reintenta, porque repetir un pedido inválido va a fallar igual: traduce el 400 a un error de negocio (datos inválidos). Ante un 5xx o un timeout el problema puede ser transitorio: reintenta de forma acotada con backoff y, si persiste, abre el circuito y devuelve un fallback o informa indisponibilidad. Importar los DTOs del otro servicio parece rápido pero crea dependencia: si users cambia un campo, orders deja de funcionar sin previo aviso. Con contratos explícitos y versionados, compatibles hacia atrás, y un tolerant reader que maneja campos desconocidos sin fallar, los cambios evolutivos no rompen al consumidor; es la misma idea que una Anti-Corruption Layer: una capa de traducción que protege el modelo propio de los cambios o inconsistencias del otro contexto.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Clientes HTTP: definición operativa y responsabilidades principales",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 2-3"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Resiliencia y observabilidad desde el cliente; ejemplo de cambio de firma (400 Bad Request)",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 3-4"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Malas prácticas: llamar al controller, no desacoplar contratos",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 5"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Gestión de errores: códigos de estado, clasificación y contratos tolerantes y versionados",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 13-14"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Context Mapping: Anti-Corruption Layer",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 37"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "titulo": "Avisar sin esperar: eventos, colas y tópicos en la post-compra",
+      "tipo": "desarrollo",
+      "tema_principal": "Comunicación asíncrona y Event-Driven Architecture",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Síncrono vs asíncrono (acoplamiento temporal)",
+        "Comando vs evento; cola vs tópico",
+        "RabbitMQ vs Kafka",
+        "Consumidores idempotentes y DLQ"
+      ],
+      "pregunta": "Al confirmar una compra, el servicio de órdenes llamaba en forma síncrona a facturación, envíos y notificaciones; cuando el proveedor de mails tardaba, la compra fallaba con él. El equipo quiere pasar a mensajería: publicar «OrdenCreada» para que la lean varios servicios y, aparte, encargar tareas puntuales como «generar la factura de la orden 45». Alguien propone usar Kafka para todo «porque escala más».",
+      "consignas": [
+        "Compará la llamada síncrona con la publicación de un evento en cuanto a acoplamiento temporal y a qué pasa si un consumidor está caído.",
+        "Diferenciá comando de evento y cola de tópico usando «OrdenCreada» y «generar la factura de la orden 45».",
+        "Justificá qué preguntarías antes de aceptar Kafka para todo y en qué casos RabbitMQ sería más adecuado."
+      ],
+      "criterios_minimos": [
+        "síncrono: los dos tienen que estar vivos a la vez; los picos pegan directo",
+        "evento: el productor publica un hecho y los consumidores reaccionan sin acoplamiento directo",
+        "el broker guarda el mensaje si el consumidor está caído; cada servicio consume a su ritmo",
+        "comando: «hacé esto», un destinatario, cola de trabajo",
+        "evento: «esto ya pasó», cero o muchos destinatarios, tópico (publicar/suscribir)",
+        "Kafka: registro con retención, varios grupos releen; RabbitMQ: buzón, tareas, más simple de arrancar",
+        "entrega al menos una vez: consumidores idempotentes, reintentos limitados y DLQ",
+        "asíncrono no es más rápido: desacopla en el tiempo y absorbe picos"
+      ],
+      "respuesta_modelo": "En la llamada síncrona el que pide necesita que el otro esté vivo en ese mismo instante: el acoplamiento temporal es alto, los picos pegan directo en el servicio llamado y un proveedor de mails lento arrastra la compra. Con Event-Driven Architecture el servicio de órdenes publica un hecho ya ocurrido («OrdenCreada») y pagos, inventario, envíos y notificaciones reaccionan sin depender de él ni conocerse entre sí; el broker actúa como búfer, así que si un consumidor está caído el mensaje espera hasta que vuelva y cada servicio procesa a su ritmo. Asíncrono no significa más rápido: desacopla en el tiempo y absorbe picos, por eso queda para lo que el cliente no necesita para seguir.\n\n«Generar la factura de la orden 45» es un comando: imperativo, dirigido al único que sabe hacerlo, y va a una cola de trabajo donde cada mensaje lo procesa un solo worker. «OrdenCreada» es un evento: un hecho en pasado que no se puede rechazar y que puede interesarle a cero, uno o muchos, así que va a un tópico donde cada suscriptor recibe su copia. Antes de aceptar Kafka para todo conviene preguntar por el volumen real, si hace falta releer eventos, cuántos consumidores hay, si son tareas o hechos y quién lo va a operar: Kafka es un registro que conserva los eventos y permite que varios grupos los relean, mientras que RabbitMQ funciona como un buzón —se entrega y se borra—, es más simple de arrancar y encaja con tareas como mandar un mail o generar un PDF. En los dos casos la entrega es al menos una vez, así que los consumidores deben ser idempotentes y los mensajes que agotan los reintentos van a una DLQ.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Event-Driven Architecture (EDA): funciones y antipatrones",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 27-28"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Event-Driven Architecture; caso ilustrativo con colas (RabbitMQ); RabbitMQ",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 9-11"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Cuándo usar síncrono o asíncrono",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Síncrono o asíncrono, y el costo de la red»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Cola o tópico, comando o evento; ¿RabbitMQ o Kafka?; workers confiables y DLQ",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Mensajería: topics, colas y eventos»"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "titulo": "Completá el diagrama: qué desacopla la post-compra y dónde va la factura",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Flujo asíncrono de la compra: de la orden a la factura",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Una compra por dentro»",
+      "temas_cruzados": [
+        "Outbox transaccional (doble escritura)",
+        "Tópicos y consumidores idempotentes",
+        "Storage de objetos vs BLOB (MinIO/S3)",
+        "Consistencia eventual"
+      ],
+      "pregunta": "En la tienda, CheckOut le pide a orders que cree la orden y, desde ahí, el envío, la factura y los avisos ocurren por detrás. orders guardaba la orden y después publicaba el evento; un día se cayó entre los dos pasos y nadie recibió mail, factura ni envío. Además, los PDF de las facturas se guardaban en la base y los backups tardaban horas. El diagrama tiene tres piezas ocultas.",
+      "consignas": [
+        "¿Qué va en cada «?» y qué problema concreto de los descriptos resuelve cada pieza?",
+        "Explicá por qué conviene publicar a un topic en lugar de llamar en forma directa a shipping, billing y notifications, y qué obliga a cuidar en cada consumidor.",
+        "Justificá en qué orden deben escribirse la fila de la factura y el PDF para que nadie vea un archivo inexistente, teniendo en cuenta que no comparten una transacción."
+      ],
+      "diagrama": {
+        "titulo": "Una compra por dentro: pasos 7 a 10",
+        "nodos": [
+          {
+            "id": "chk",
+            "label": "CheckOut",
+            "col": 0,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "ord",
+            "label": "orders",
+            "col": 1,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "obx",
+            "label": "BD de orders + tabla outbox",
+            "col": 1,
+            "row": 2,
+            "tipo": "db",
+            "oculto": true,
+            "pista": "misma transacción"
+          },
+          {
+            "id": "top",
+            "label": "Topic «orden creada»",
+            "col": 2,
+            "row": 1,
+            "tipo": "cola",
+            "oculto": true,
+            "pista": "difunde el hecho"
+          },
+          {
+            "id": "shp",
+            "label": "shipping",
+            "col": 3,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "bil",
+            "label": "billing",
+            "col": 3,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "nfy",
+            "label": "notifications",
+            "col": 3,
+            "row": 2,
+            "tipo": "servicio"
+          },
+          {
+            "id": "bkt",
+            "label": "Bucket de objetos (MinIO/S3)",
+            "col": 4,
+            "row": 1,
+            "tipo": "volumen",
+            "oculto": true,
+            "pista": "bytes por referencia"
+          },
+          {
+            "id": "bdb",
+            "label": "BD de billing (metadatos)",
+            "col": 4,
+            "row": 2,
+            "tipo": "db"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "chk",
+            "a": "ord",
+            "label": "crear"
+          },
+          {
+            "de": "ord",
+            "a": "obx",
+            "label": "orden + evento"
+          },
+          {
+            "de": "obx",
+            "a": "top",
+            "label": "relay"
+          },
+          {
+            "de": "top",
+            "a": "shp"
+          },
+          {
+            "de": "top",
+            "a": "bil"
+          },
+          {
+            "de": "top",
+            "a": "nfy"
+          },
+          {
+            "de": "bil",
+            "a": "bkt",
+            "label": "PDF"
+          },
+          {
+            "de": "bil",
+            "a": "bdb"
+          },
+          {
+            "de": "bil",
+            "a": "nfy",
+            "label": "factura"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "outbox: el evento se guarda en la misma transacción que la orden y otro proceso lo publica",
+        "doble escritura: guardar y publicar por separado pierde o inventa eventos",
+        "topic: un mensaje, todos los suscriptores; cada uno a su ritmo; si uno cae, el mensaje espera",
+        "entrega al menos una vez → consumidores idempotentes (eventId con restricción única)",
+        "storage de objetos: archivo por clave en un bucket; la base guarda la referencia",
+        "BLOB: base enorme, backups lentos, GB más caro",
+        "MinIO habla la API de S3: mismo código, cambia la configuración",
+        "orden seguro: fila PENDIENTE → subir objeto → DISPONIBLE; reconciliación de huérfanos"
+      ],
+      "respuesta_modelo": "El primer «?» es la tabla outbox en la base de orders: la orden y el evento «OrdenCreada» se guardan en la misma transacción y otro proceso (el relay) lo publica después. Eso resuelve la doble escritura: si orders se cae, no queda una orden sin evento ni un evento de una orden que no existe. El segundo es el topic «orden creada», que difunde el hecho: shipping, billing y notifications lo leen cada uno a su ritmo y, si alguno está caído, el mensaje espera, en lugar de que la compra dependa de todos en forma síncrona. Como la entrega es al menos una vez, cada consumidor tiene que ser idempotente, por ejemplo registrando el eventId con una restricción única.\n\nEl tercero es el storage de objetos (MinIO en desarrollo y S3 en producción, con la misma API): el PDF es un archivo y va a un bucket identificado por una clave opaca, mientras que los datos de la factura y la referencia quedan en la base de billing; el BLOB hacía crecer la base a cientos de GB, encarecía cada GB y estiraba los backups. Base y bucket no comparten transacción, por eso el orden robusto es crear la fila en PENDIENTE, subir el objeto y recién entonces marcarla DISPONIBLE: si la subida falla, queda una fila pendiente que se reintenta y nadie ve un archivo inexistente; una reconciliación revisa pendientes viejas y objetos sin fila. Mientras tanto, la factura aparece un poco después que la orden: consistencia eventual.",
+      "fuentes": [
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Outbox transaccional y problema de la doble escritura",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Mensajería: topics, colas y eventos»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Storage de objetos, BLOB, orden seguro entre base y bucket, MinIO y S3",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Archivos: storage de objetos, no la base»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Pasos 7 a 10: orden, topic «orden creada», envío, factura y aviso",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Recorrido»"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "EDA: consistencia eventual y Transactional Outbox/CDC",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 28"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "RabbitMQ: si un servicio está caído, los mensajes se guardan hasta que vuelva",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 11"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "titulo": "Reservar, crear la orden y cobrar sin una transacción global",
+      "tipo": "desarrollo",
+      "tema_principal": "Consistencia entre servicios con SAGA",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Database per service",
+        "Orquestación vs coreografía",
+        "Estados intermedios explícitos (PENDIENTE_PAGO)",
+        "Idempotencia de los participantes"
+      ],
+      "pregunta": "Una compra implica que products reserve la unidad, orders cree la orden y billing cobre. Cada servicio tiene su propia base. Un desarrollador propone una transacción distribuida que abarque las tres bases; otro, crear la orden directamente como PAGADA y borrarla si el cobro falla.",
+      "consignas": [
+        "¿Por qué no se usa una transacción distribuida clásica y cómo logra SAGA la consistencia sin un commit global?",
+        "Compará orquestación y coreografía para coordinar esta saga: qué gana y qué arriesga cada una.",
+        "Justificá por qué la orden debe nacer en PENDIENTE_PAGO en lugar de PAGADA, y por qué los participantes tienen que ser idempotentes."
+      ],
+      "criterios_minimos": [
+        "database per service: no hay transacción ACID que abarque varias bases",
+        "transacción distribuida: acoplamiento fuerte, complejidad operativa, baja tolerancia a fallos",
+        "SAGA: pasos locales ACID + acciones compensatorias; consistencia eventual",
+        "compensaciones de negocio: liberar la reserva, reintegrar el pago, cancelar la orden",
+        "orquestación: flujo explícito y centralizado; riesgo de cuello de botella o punto único de fallo",
+        "coreografía: descentralizada y escalable; flujo implícito, difícil de seguir y depurar",
+        "PENDIENTE_PAGO: estado intermedio honesto; PAGADA y borrar engaña a otros",
+        "los mensajes se repiten → participantes idempotentes"
+      ],
+      "respuesta_modelo": "Con database per service cada servicio es dueño exclusivo de sus datos y no hay una transacción ACID que abarque las tres bases; una transacción distribuida clásica introduciría acoplamiento fuerte, complejidad operativa y baja tolerancia a fallos. SAGA reemplaza el commit global por una secuencia de pasos locales —cada uno una transacción ACID dentro de su servicio— con acciones compensatorias bien definidas: si falla un paso posterior, se deshacen los anteriores en términos de negocio (liberar la reserva, reintegrar el pago, cancelar la orden). La consistencia es eventual: durante un rato el sistema muestra estados intermedios, y por eso tienen que ser explícitos.\n\nEn la orquestación un servicio central envía comandos en un orden y decide las compensaciones: el flujo es explícito y fácil de seguir, pero aparece un punto único de coordinación que puede ser cuello de botella o punto único de fallo. En la coreografía no hay coordinador: cada servicio publica un evento al terminar y los demás reaccionan; es más descentralizada y escalable, pero el flujo queda implícito y disperso, más difícil de seguir y depurar. La orden nace en PENDIENTE_PAGO porque ese estado intermedio es honesto: si naciera PAGADA y se borrara al fallar el cobro, otros verían una orden pagada que desaparece, el cliente recibiría un mail falso y el depósito podría empezar a armar el pedido. Como la mensajería puede repetir mensajes, cada participante debe ser idempotente para que procesar dos veces un paso o una compensación no duplique efectos.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Database Per Service",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 31"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "SAGA: pasos locales, compensaciones, orquestación y coreografía",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 32-34"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Pasos de la saga de la compra, compensaciones, coreografía y orquestación",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Consistencia entre servicios: sagas»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Consumidores idempotentes y entrega al menos una vez",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Idempotencia: poder repetir sin romper»"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "titulo": "La caché muestra, la base decide: réplicas, Redis y consistencia eventual",
+      "tipo": "desarrollo",
+      "tema_principal": "Caché y fuente de verdad en un sistema distribuido",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Una compra por dentro» (con apoyo de la Unidad N°2)",
+      "temas_cruzados": [
+        "Bases relacionales vs clave-valor distribuidas",
+        "Consistencia eventual y CAP",
+        "Estado compartido entre réplicas (Redis)",
+        "Escalabilidad horizontal sin estado pegado"
+      ],
+      "pregunta": "products corre en tres réplicas detrás de un balanceador. El catálogo se lee miles de veces por minuto y se piensa cachear precios y stock. Hoy cada réplica guarda en su memoria el carrito y la reserva de 10 minutos de la última unidad, y a veces la siguiente petición del cliente cae en otra réplica. Además, el equipo evalúa una base clave-valor replicada para las fichas de producto.",
+      "consignas": [
+        "Explicá por qué guardar el carrito y la reserva en la memoria de cada réplica rompe la escalabilidad horizontal y qué aporta un almacén compartido como Redis.",
+        "Compará una base relacional con una clave-valor distribuida en consistencia y velocidad de lectura, usando el caso de un precio que cambia mientras se replica.",
+        "Justificá por qué la caché puede mostrar el stock pero no decidir la venta de la última unidad."
+      ],
+      "criterios_minimos": [
+        "los componentes sin estado se replican fácil; el estado no debe quedar pegado a una instancia",
+        "Redis: en memoria, compartido entre réplicas, comandos atómicos, claves con TTL",
+        "Redis no reemplaza a la base como fuente de verdad (puede llenarse o perderse)",
+        "relacional: ACID, centralizada, prioriza consistencia",
+        "clave-valor: busca por clave, replicada en varios nodos, prioriza disponibilidad",
+        "consistencia eventual: una réplica puede devolver el precio viejo un rato; CAP",
+        "la caché es una copia: la base decide (actualización condicional del stock)"
+      ],
+      "respuesta_modelo": "Para escalar horizontalmente conviene que las instancias no tengan estado: si el carrito y la reserva viven en la memoria de una réplica, cuando la siguiente petición cae en otra esos datos no están, y cualquier límite por cliente se cuenta por separado en cada réplica. Hace falta llevar ese estado a algo externo y compartido: Redis guarda en memoria (menos de 1 ms), ejecuta cada comando de forma atómica y permite que las claves venzan solas con un TTL, lo que encaja con una reserva de 10 minutos. Pero es memoria: puede llenarse o perderse, así que no reemplaza a la base como fuente de verdad.\n\nUna base relacional es centralizada, con transacciones ACID, y prioriza la consistencia. Una clave-valor busca por clave sobre un índice y está pensada para distribuirse: replica los datos en varios nodos y lee del que responde primero, priorizando disponibilidad y aceptando consistencia eventual. Si el precio cambia de 1.000 a 1.200 y una réplica todavía no se enteró, un cliente que lee de ella ve 1.000 durante un instante; el teorema CAP formaliza esa elección ante una partición de red. Por la misma razón la caché sirve para mostrar y la fuente de verdad para decidir: el stock cacheado puede estar viejo, y al confirmar products valida contra su base, con una actualización condicional sobre el stock, antes de reservar.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Escalabilidad horizontal: componentes sin estado y estrategias para el estado",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 9"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Relacional vs clave-valor, consistencia eventual y Redis como estado compartido",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Base relacional, clave-valor y Redis»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Fuente de verdad, caché local o compartida",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Caché y tiempo de vida»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Actualización condicional para la última unidad",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Lock distribuido y coordinación entre réplicas»"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "titulo": "Encontrá los errores en el recorrido de una compra",
+      "tipo": "diagrama-error",
+      "tema_principal": "Síncrono vs asíncrono en el flujo de una compra",
+      "unidad_tema_principal": "Sin unidad declarada: documento «Una compra por dentro»",
+      "temas_cruzados": [
+        "Fuente de verdad y caché",
+        "Estados explícitos de una saga",
+        "Topics para la post-compra",
+        "Idempotencia del clic"
+      ],
+      "pregunta": "El diagrama resume cómo una tienda procesa una compra desde el BFF hasta los avisos. En la demo funcionó con pocos usuarios, pero en el Hot Sale aparecieron tres síntomas: compras que fallaban sin motivo aparente, unidades vendidas dos veces y mails de confirmación de órdenes que después desaparecían.",
+      "consignas": [
+        "Encontrá los errores del diagrama y relacioná cada uno con uno de los síntomas del Hot Sale.",
+        "¿Qué pasos de esta compra tienen que ser síncronos y cuáles conviene que sean asíncronos? Justificalo con lo que el cliente necesita para seguir.",
+        "Si el cliente hace doble clic en «Comprar», ¿cómo se evita crear dos órdenes sin depender de un chequeo previo en el código?"
+      ],
+      "diagrama": {
+        "titulo": "Compra en la tienda (versión a revisar)",
+        "nodos": [
+          {
+            "id": "bff",
+            "label": "BFF Web",
+            "col": 0,
+            "row": 1,
+            "tipo": "proxy"
+          },
+          {
+            "id": "chk",
+            "label": "CheckOut",
+            "col": 1,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "prd",
+            "label": "products",
+            "col": 2,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "cch",
+            "label": "Caché decide última unidad",
+            "col": 3,
+            "row": 0,
+            "tipo": "db",
+            "error": true
+          },
+          {
+            "id": "ord",
+            "label": "orders: crea la orden PAGADA",
+            "col": 2,
+            "row": 1,
+            "tipo": "servicio",
+            "error": true
+          },
+          {
+            "id": "top",
+            "label": "Topic «orden creada»",
+            "col": 3,
+            "row": 1,
+            "tipo": "cola"
+          },
+          {
+            "id": "bil",
+            "label": "billing (cobra y factura)",
+            "col": 4,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "ntf",
+            "label": "notifications",
+            "col": 1,
+            "row": 2,
+            "tipo": "servicio"
+          },
+          {
+            "id": "eml",
+            "label": "email service (externo)",
+            "col": 2,
+            "row": 2,
+            "tipo": "otro"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "bff",
+            "a": "chk"
+          },
+          {
+            "de": "chk",
+            "a": "prd",
+            "label": "stock"
+          },
+          {
+            "de": "prd",
+            "a": "cch"
+          },
+          {
+            "de": "chk",
+            "a": "ord",
+            "label": "crear"
+          },
+          {
+            "de": "ord",
+            "a": "top",
+            "label": "evento"
+          },
+          {
+            "de": "top",
+            "a": "bil"
+          },
+          {
+            "de": "chk",
+            "a": "ntf",
+            "label": "espera el mail",
+            "error": true
+          },
+          {
+            "de": "ntf",
+            "a": "eml"
+          }
+        ],
+        "errores": [
+          "CheckOut espera en forma síncrona a notifications para mandar el mail: el mail no hace falta para confirmar la compra; como la compra lo espera, si el proveedor tarda o falla, la compra falla con él. Debe salir del topic «orden creada», de forma asíncrona.",
+          "La caché decide la última unidad: la caché es una copia que puede estar vieja y sirve para mostrar; la venta la decide la fuente de verdad, la base de products, con una actualización condicional del stock. Por eso se vendían unidades dos veces.",
+          "orders crea la orden PAGADA antes de que billing cobre: si el cobro falla y la orden se borra, otros ya la vieron pagada (mail enviado, depósito armando el pedido). Debe nacer en PENDIENTE_PAGO, el estado intermedio explícito de la saga."
+        ]
+      },
+      "criterios_minimos": [
+        "síncrono solo lo necesario para seguir: stock, precio, medio de pago, número de orden",
+        "mail, factura y envío: asíncronos, por topic",
+        "mail síncrono: si el proveedor falla, falla la compra",
+        "la caché muestra, la base decide (actualización condicional)",
+        "orden en PENDIENTE_PAGO hasta el cobro; estados explícitos de la saga",
+        "clave de idempotencia por operación lógica, reusada en los reintentos",
+        "restricción única en la base: la petición repetida recibe la misma respuesta"
+      ],
+      "respuesta_modelo": "Hay tres fallos, uno por síntoma. CheckOut espera a notifications para mandar el mail: el mail no hace falta para confirmar la compra y, como la compra lo espera, cuando el proveedor tarda o falla la compra falla con él; debe salir del topic «orden creada», de forma asíncrona. La caché decide la última unidad: es una copia que puede estar vieja, y por eso dos clientes compraron la misma; la caché sirve para mostrar, y la venta la decide la base de products con una actualización condicional. orders crea la orden PAGADA antes del cobro: si billing no cobra y la orden se borra, el mail ya salió y otros la vieron pagada; debe nacer en PENDIENTE_PAGO, el estado intermedio honesto de la saga.\n\nVan síncronos los pasos sin los cuales el cliente no puede seguir: validar stock y precio, el medio de pago y crear la orden para devolverle el número. Mail, factura y envío alcanzan con que se hagan, y van por eventos: desacoplan en el tiempo y absorben picos, aunque no son más rápidos. Para el doble clic, el front genera una clave de idempotencia por operación lógica y la reusa en cada reintento; CheckOut la inserta en una tabla donde la clave tiene restricción única, así que la segunda petición choca con esa restricción y recibe la misma respuesta, sin crear otra orden. Un «busco y, si no existe, inserto» sin restricción única deja pasar a dos peticiones concurrentes.",
+      "fuentes": [
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Cuándo usar cada uno; paso de la compra y modo",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Síncrono o asíncrono, y el costo de la red»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "La caché sirve para mostrar; la fuente de verdad, para decidir",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Caché y tiempo de vida»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "La orden nace en PENDIENTE_PAGO",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Consistencia entre servicios: sagas»"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Clave de idempotencia y restricción única",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Idempotencia: poder repetir sin romper»"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Introducción: comunicación síncrona y asíncrona, acoplamiento temporal",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 2"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "titulo": "Estar adentro de la red no da permisos: identidad entre servicios",
+      "tipo": "desarrollo",
+      "tema_principal": "Seguridad distribuida y Zero Trust",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Autenticación vs autorización",
+        "Identidad de servicio (client credentials)",
+        "mTLS y service mesh",
+        "Patrón Sidecar"
+      ],
+      "pregunta": "En una tienda con microservicios, billing acepta cualquier pedido que llegue desde la red interna, porque el API Gateway ya valida el token del cliente. Un job nocturno que reconcilia pagos llama a billing usando el token de un operador. Además, cada equipo implementa por su cuenta TLS, reintentos y tracing dentro de su servicio.",
+      "consignas": [
+        "Explicá por qué, bajo un enfoque de confianza cero, billing debería volver a autenticar y autorizar cada llamada aunque el gateway ya haya validado el token.",
+        "¿Por qué el job nocturno no debería usar el token de una persona y con qué identidad debería llamar a billing?",
+        "Compará resolver mTLS, reintentos y tracing dentro de cada servicio con delegarlos en un sidecar o un service mesh: qué se gana y qué cuesta."
+      ],
+      "criterios_minimos": [
+        "Zero Trust: estar dentro de la red no da permisos; cada servicio autentica y autoriza",
+        "un llamador interno puede ser un script viejo o un proceso comprometido",
+        "autenticación (¿quién sos?, 401) vs autorización (¿qué podés hacer?, 403)",
+        "identidad de servicio propia con client credentials y mínimo privilegio (solo los scopes que usa)",
+        "el token de una persona no corresponde a un job y además vence",
+        "mTLS: los dos extremos presentan certificado; identifica y cifra, no compite con OAuth",
+        "sidecar: contenedor adjunto que comparte red y ciclo de vida; no intrusivo y políglota",
+        "costo: overhead por Pod y más procesos que operar"
+      ],
+      "respuesta_modelo": "Con confianza cero, estar «dentro de la red» no da permisos: un POST a billing que viene de adentro puede ser orders en un flujo legítimo, pero también un script viejo de un desarrollador o un proceso comprometido. Por eso cada servicio autentica a quien lo llama (¿quién sos?; si falla, 401) y autoriza según sus propias reglas (¿qué podés hacer?; si falla, 403), verificando firma, emisor, vencimiento, audiencia y permisos del token, aunque el gateway ya lo haya hecho en el borde. El job nocturno no tiene una persona detrás: usar el token de un operador es incorrecto y además vence; debe tener su propia identidad de servicio, obtenida con client credentials, y solo los scopes que necesita (mínimo privilegio), así se sabe quién hizo qué.\n\nLos cross-cutting concerns como TLS/mTLS, reintentos, logs, métricas y tracing tienden a duplicarse si cada equipo los resuelve dentro de su servicio. El patrón sidecar los externaliza en un proceso o contenedor adjunto que comparte red, volúmenes y ciclo de vida con el servicio (en Kubernetes, dentro del mismo Pod): aplica políticas comunes sin tocar el código, el mismo sidecar sirve a servicios Java, Node o Go y se actualiza sin redeploy funcional. El sidecar o service mesh aporta mTLS —ambos extremos presentan certificado y se identifican—, traffic shaping y retries gestionados fuera del proceso de la aplicación, y en un service mesh la plataforma configura y rota esos certificados. El costo es overhead de CPU y RAM por Pod y más procesos que operar y monitorear, por lo que conviene cuando la plataforma lo justifica.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Desventajas: seguridad distribuida y requerimientos de plataforma (service mesh)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 11"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Patrones y buenas prácticas: sidecar/service mesh y Zero Trust",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 17"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "SIDECAR: beneficios y compromisos",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 34-35"
+        },
+        {
+          "unidad": "Anexo N°2 (el pie de página dice «Anexo - U2»)",
+          "tema": "API Gateway: valida tokens y decide si una petición pasa",
+          "documento": "Programación IV · Back End — Anexo N°2: Diferenciación entre Reverse Proxy, BFF y API Gateway (Material de Estudio)",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Autenticación vs autorización, confianza cero, client credentials y mTLS",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Identidad: personas y aplicaciones»"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "titulo": "El servidor está vivo, pero las compras tardan: monitorear no alcanza",
+      "tipo": "desarrollo",
+      "tema_principal": "Observabilidad vs monitoreo tradicional",
+      "unidad_tema_principal": "Unidad Temática N°4 — Observability",
+      "temas_cruzados": [
+        "The Four Golden Signals",
+        "Alertas basadas en SLO/SLI",
+        "Observabilidad en microservicios y contenedores",
+        "Detección temprana y MTTR"
+      ],
+      "pregunta": "Una tienda con diez microservicios en contenedores tiene un tablero con CPU, memoria y tráfico de red de cada servidor. Todo aparece «verde», pero los clientes reportan compras lentas de forma intermitente. El equipo configuró además alertas sobre casi todas las métricas, y suenan tanto que ya nadie las mira.",
+      "consignas": [
+        "Explicá por qué el monitoreo tradicional no alcanza para diagnosticar estas compras lentas y qué agrega la observabilidad.",
+        "Relacioná las cuatro señales doradas entre sí: ¿por qué la saturación puede anticipar un aumento de la latencia y de los errores?",
+        "Justificá por qué conviene basar las alertas en síntomas que afectan al usuario (SLO/SLI) en lugar de alertar sobre cualquier métrica."
+      ],
+      "criterios_minimos": [
+        "monitoreo tradicional: métricas de alto nivel, visión limitada, reactivo, escala mal",
+        "una CPU al 90 % no dice qué proceso o parte genera la carga",
+        "observabilidad: comprender el estado interno a partir de sus salidas (métricas, logs, trazas)",
+        "búsqueda y análisis flexibles; seguir una solicitud entre componentes; enfoque proactivo",
+        "cuatro señales: latencia, tráfico, errores y saturación",
+        "recurso saturado → suben latencia y errores",
+        "alertas sobre SLO/SLI, con deduplicación y severidad para reducir ruido"
+      ],
+      "respuesta_modelo": "El monitoreo tradicional recopila métricas de alto nivel —CPU, memoria, tráfico de red— que dan una visión general pero superficial: puede mostrar una CPU al 90 % sin decir qué proceso o parte de la aplicación genera la carga, es principalmente reactivo (detecta caídas obvias o errores críticos, no problemas sutiles o intermitentes) y le cuesta seguir el volumen de datos de muchos microservicios. La observabilidad amplía ese enfoque: busca comprender el estado interno del sistema a partir de sus salidas, incluso estados no previstos, recolectando métricas, logs y trazas con capacidad de búsqueda y análisis para encontrar patrones y rastrear una solicitud a través de varios componentes, que es justo lo que hace falta ante una lentitud intermitente.\n\nLas cuatro señales doradas —latencia, tráfico, errores y saturación— se leen juntas: el tráfico describe la demanda y la saturación mide cuán cerca está un recurso de su capacidad máxima; cuando un recurso se satura empiezan a subir la latencia y los errores, por eso vigilarla permite anticiparse. Las alertas, en cambio, deben ser pocas y significativas: basarlas en SLO/SLI (tasa de errores, latencia, saturación), con deduplicación y niveles de severidad, reduce el ruido y apunta a lo que afecta al cliente; alertar sobre todo hace que suenen siempre y que nadie las mire. Detectar antes y diagnosticar mejor acorta el tiempo de recuperación (MTTR).",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Evolución de la observabilidad; Observabilidad vs. Monitoreo",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 2-4"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Monitoreo tradicional y Observabilidad",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 5-6"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "The Four Golden Signals",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 6-8"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Gestión de errores: notificación y alertas basadas en SLO/SLI",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 13"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Alertas sobre síntomas que afectan al cliente",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Observabilidad y fallos: qué pasa si…»"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "titulo": "Seguir una orden perdida: logs, métricas y trazas",
+      "tipo": "desarrollo",
+      "tema_principal": "Las tres señales de la observabilidad",
+      "unidad_tema_principal": "Unidad Temática N°4 — Observability",
+      "temas_cruzados": [
+        "Logs estructurados vs desestructurados",
+        "Instrumentos métricos (Counter, UpDownCounter, Histogram)",
+        "Trazas y spans",
+        "Correlación por traceId"
+      ],
+      "pregunta": "Un cliente reclama: «compré y nunca me llegó la factura». La compra pasó por CheckOut, orders, un topic y billing. Los logs de cada servicio son líneas de texto libre, sin un identificador común. Además, el equipo quiere medir el total de compras del día, la cantidad de órdenes esperando en una cola y el tiempo de respuesta de CheckOut.",
+      "consignas": [
+        "Compará logs estructurados y desestructurados y explicá por qué, para seguir esta orden entre servicios, conviene el estructurado con un traceId.",
+        "¿Qué tipo de instrumento métrico elegirías para cada una de las tres mediciones y por qué no sirve el mismo para todas?",
+        "Explicá cómo una traza formada por spans permite ubicar en qué tramo se cortó o se demoró la compra."
+      ],
+      "criterios_minimos": [
+        "estructurado: campos con nombre y valor (JSON), fácil de filtrar; ocupa más espacio",
+        "desestructurado: texto libre, simple de generar, requiere parsing",
+        "traceId común que viaja en headers y mensajes: correlaciona los servicios",
+        "Counter: acumulativo, solo sube (total de compras)",
+        "UpDownCounter: sube y baja (largo de una cola)",
+        "Histogram: frecuencia por rangos (tiempos de respuesta)",
+        "traza: camino y tiempo de una request; span: cada salto entre sistemas"
+      ],
+      "respuesta_modelo": "Un log desestructurado es una línea de texto libre: simple de generar, pero difícil de buscar y analizar automáticamente, porque cada dato hay que extraerlo con parsing. Un log estructurado divide el mensaje en campos con nombre y valor (por ejemplo un JSON con timestamp, level, service, user_id y http_status), lo que permite filtrar todos los ERROR o todos los eventos de una orden, a cambio de ocupar algo más de espacio. Si además cada log lleva el mismo traceId, que viaja en los headers HTTP y en los mensajes, se puede reconstruir la historia de esa orden en CheckOut, orders y billing.\n\nCada medición pide un instrumento distinto. El total de compras es un Counter: acumulativo y solo sube, como un odómetro. Las órdenes esperando en la cola suben y bajan, así que corresponde un UpDownCounter. El tiempo de respuesta conviene medirlo con un Histogram, que registra la frecuencia con que ocurren distintos rangos de valores y responde preguntas como cuántas solicitudes tardan menos de 1 segundo, algo que un total o un valor puntual no muestran. La traza, por último, sigue el ciclo de vida de una request: cada salto de un sistema a otro es un span con su duración, y la traza completa muestra el camino y el tiempo de cada tramo, de modo que se ve si el evento quedó en el topic, si billing lo procesó o dónde se acumuló la demora.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Logs: tipos, niveles, estructurados y desestructurados",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 9-13"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Tipos de métricas: Counter, UpDownCounter, Gauge, Histogram",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 16-19"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Trazas y tracing (span)",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 21-22"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Observabilidad desde el cliente: logs, métricas, trazas y traceId",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 3-4"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Logs estructurados con traceId; autoevaluación «nunca me llegó la factura»",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Observabilidad y fallos: qué pasa si…»"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "titulo": "Completá el diagrama: cómo viaja la telemetría de una compra",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Flujo de telemetría con OpenTelemetry",
+      "unidad_tema_principal": "Unidad Temática N°4 — Observability",
+      "temas_cruzados": [
+        "OpenTelemetry Collector",
+        "Backends por señal (métricas, trazas, logs)",
+        "Propagación del traceId",
+        "Instrumentación agnóstica de proveedor"
+      ],
+      "pregunta": "Una compra pasa por el API Gateway, CheckOut y orders. Cada servicio está instrumentado con OpenTelemetry y propaga un traceId. Hasta ahora cada equipo mandaba sus datos directo a la herramienta que eligió, y cambiar de herramienta obligaba a tocar todos los servicios. El diagrama muestra el flujo propuesto con dos piezas ocultas.",
+      "consignas": [
+        "¿Qué va en cada «?» y por qué la primera pieza resuelve el problema de cambiar de herramienta?",
+        "Explicá por qué las trazas necesitan su propio backend y qué preguntas responden que las métricas y los logs no responden por sí solos.",
+        "Justificá por qué propagar el mismo traceId en el gateway, CheckOut y orders es lo que permite unir las tres señales."
+      ],
+      "diagrama": {
+        "titulo": "Telemetría de la compra",
+        "nodos": [
+          {
+            "id": "gw",
+            "label": "API Gateway",
+            "col": 0,
+            "row": 0,
+            "tipo": "gateway"
+          },
+          {
+            "id": "chk",
+            "label": "CheckOut",
+            "col": 1,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "ord",
+            "label": "orders",
+            "col": 2,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "col",
+            "label": "OpenTelemetry Collector",
+            "col": 1,
+            "row": 1,
+            "tipo": "proxy",
+            "oculto": true,
+            "pista": "recibe y exporta"
+          },
+          {
+            "id": "prom",
+            "label": "Prometheus (métricas)",
+            "col": 0,
+            "row": 2,
+            "tipo": "db"
+          },
+          {
+            "id": "trz",
+            "label": "Jaeger / Tempo (trazas)",
+            "col": 1,
+            "row": 2,
+            "tipo": "db",
+            "oculto": true,
+            "pista": "camino de la request"
+          },
+          {
+            "id": "logs",
+            "label": "Loki / Elasticsearch (logs)",
+            "col": 2,
+            "row": 2,
+            "tipo": "db"
+          },
+          {
+            "id": "graf",
+            "label": "Grafana (visualización)",
+            "col": 1,
+            "row": 3,
+            "tipo": "otro"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "gw",
+            "a": "chk",
+            "label": "traceId"
+          },
+          {
+            "de": "chk",
+            "a": "ord",
+            "label": "traceId"
+          },
+          {
+            "de": "gw",
+            "a": "col"
+          },
+          {
+            "de": "chk",
+            "a": "col",
+            "label": "métricas, logs y trazas"
+          },
+          {
+            "de": "ord",
+            "a": "col"
+          },
+          {
+            "de": "col",
+            "a": "prom"
+          },
+          {
+            "de": "col",
+            "a": "trz",
+            "label": "exporta"
+          },
+          {
+            "de": "col",
+            "a": "logs"
+          },
+          {
+            "de": "prom",
+            "a": "graf"
+          },
+          {
+            "de": "trz",
+            "a": "graf"
+          },
+          {
+            "de": "logs",
+            "a": "graf"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "Collector: proxy que recibe, procesa y exporta datos de telemetría",
+        "OpenTelemetry es agnóstico de proveedor y herramienta: se instrumenta una vez y se cambia el backend",
+        "API común, SDKs por lenguaje e instrumentación automática",
+        "trazas: camino completo y tiempo de una request; cada salto es un span",
+        "métricas: rendimiento en el tiempo; logs: la historia paso a paso",
+        "el traceId común correlaciona las tres señales entre servicios",
+        "backends: Prometheus (métricas), Jaeger/Zipkin/Tempo (trazas), Loki o Elasticsearch/Kibana (logs), Grafana"
+      ],
+      "respuesta_modelo": "El primer «?» es el OpenTelemetry Collector: un proxy que recibe, procesa y exporta los datos de telemetría. Como OpenTelemetry ofrece una API común y SDKs para instrumentar las aplicaciones y es agnóstico de proveedores y herramientas, los servicios envían sus métricas, logs y trazas al Collector, y es él quien los exporta a Prometheus, al backend de trazas o al de logs; cambiar de herramienta pasa a ser un cambio en el Collector y no en cada servicio. El segundo «?» es el backend de trazas, por ejemplo Jaeger, Zipkin o Tempo, que guarda y muestra el recorrido de cada request.\n\nLas tres señales responden cosas distintas: las métricas muestran el rendimiento a lo largo del tiempo (tasa de éxito, latencia), los logs cuentan la historia paso a paso de cada servicio, y las trazas reconstruyen el camino completo que siguió una request, con cada salto entre sistemas como un span con su duración. Por eso las trazas dicen en qué tramo se demoró o se cortó la compra, algo que ni un promedio de latencia ni los logs aislados de un servicio muestran. Esa unión funciona solo si el mismo traceId viaja desde el gateway hasta orders: con él se correlacionan logs, métricas y trazas y se reconstruye la compra de punta a punta.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "OpenTelemetry: qué es y componentes principales (Collector)",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 23-24"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Trazas, tracing y trazas en OpenTelemetry",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 21-22"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "Evolución de la observabilidad: Prometheus, Grafana, Elasticsearch, Kibana, Jaeger y Zipkin",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Integración con herramientas del ecosistema (Prometheus, Grafana, Loki, Tempo)",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 36"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Observabilidad desde el cliente: logs, métricas y trazas",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 4"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "titulo": "Completá el pipeline: del commit a producción sin reconstruir nada",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Etapas de un pipeline de CI/CD",
+      "unidad_tema_principal": "Unidad Temática N°5 — CI/CD",
+      "temas_cruzados": [
+        "CI como precondición de CD",
+        "Entrega continua vs despliegue continuo",
+        "Artefacto inmutable y registro",
+        "Monitoreo post-deploy y rollback"
+      ],
+      "pregunta": "Un equipo Java/Spring Boot dispara su pipeline con cada push en GitHub. Hasta ahora volvía a construir la imagen al pasar de staging a producción, la empresa exige que un supervisor apruebe cada pase a producción y nadie mira qué pasa después de desplegar. El diagrama muestra el pipeline propuesto con tres etapas ocultas.",
+      "consignas": [
+        "¿Qué va en cada «?» y qué problema del equipo resuelve cada etapa?",
+        "Explicá qué cambia si se quita la aprobación manual, comparando entrega continua con despliegue continuo.",
+        "Justificá por qué las cuatro primeras etapas son precondición para todo lo que sigue y qué pasa cuando un test o un quality gate falla."
+      ],
+      "diagrama": {
+        "titulo": "Pipeline de CI/CD de un microservicio",
+        "nodos": [
+          {
+            "id": "chk",
+            "label": "Checkout (push / PR)",
+            "col": 0,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "bld",
+            "label": "Build con Maven",
+            "col": 1,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "tst",
+            "label": "Tests y cobertura",
+            "col": 2,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "sast",
+            "label": "Análisis estático (SAST)",
+            "col": 3,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "pkg",
+            "label": "Empaquetado: imagen Docker",
+            "col": 4,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "pub",
+            "label": "Publicación en registro",
+            "col": 4,
+            "row": 2,
+            "tipo": "etapa",
+            "oculto": true,
+            "pista": "no se reconstruye"
+          },
+          {
+            "id": "apr",
+            "label": "Aprobación manual",
+            "col": 3,
+            "row": 2,
+            "tipo": "etapa",
+            "oculto": true,
+            "pista": "delivery o deployment"
+          },
+          {
+            "id": "dep",
+            "label": "Deploy a producción (canary)",
+            "col": 2,
+            "row": 2,
+            "tipo": "etapa"
+          },
+          {
+            "id": "mon",
+            "label": "Monitoreo post-deploy",
+            "col": 1,
+            "row": 2,
+            "tipo": "etapa",
+            "oculto": true,
+            "pista": "decide el rollback"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "chk",
+            "a": "bld"
+          },
+          {
+            "de": "bld",
+            "a": "tst"
+          },
+          {
+            "de": "tst",
+            "a": "sast",
+            "label": "gate"
+          },
+          {
+            "de": "sast",
+            "a": "pkg",
+            "label": "gate"
+          },
+          {
+            "de": "pkg",
+            "a": "pub",
+            "label": "tag de versión"
+          },
+          {
+            "de": "pub",
+            "a": "apr"
+          },
+          {
+            "de": "apr",
+            "a": "dep"
+          },
+          {
+            "de": "dep",
+            "a": "mon"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "publicación: el artefacto va a un registro (Docker Hub, GitHub Packages) con tag; disponible sin reconstruir",
+        "artefacto inmutable: lo probado en staging es lo que llega a producción",
+        "aprobación manual: entrega continua (listo para desplegar; decide una persona)",
+        "despliegue continuo: todo cambio que pasa el pipeline va a producción sin intervención",
+        "monitoreo post-deploy: métricas, logs y trazas; en canary decide promover o hacer rollback",
+        "CI (checkout, build, tests, SAST) valida cada cambio; sin CI fiable, CD mueve artefactos defectuosos",
+        "fail early: si un test o un quality gate falla, el pipeline se detiene y avisa"
+      ],
+      "respuesta_modelo": "El primer «?» es la publicación: la imagen empaquetada se envía a un registro de contenedores (por ejemplo Docker Hub o GitHub Packages) y se etiqueta con su versión; así queda disponible para despliegues futuros sin volver a construirse, lo que evita builds con variaciones y garantiza que lo probado en staging sea el mismo artefacto inmutable que llega a producción. El segundo es la aprobación manual, que responde a la exigencia de que un supervisor autorice el pase. El tercero es el monitoreo post-deploy: después de desplegar se observan métricas, logs y trazas, y en un canary esos datos deciden si se amplía el tráfico o se hace rollback.\n\nCon aprobación manual el equipo practica entrega continua: cada cambio que pasa el pipeline queda listo para ir a producción y una persona decide cuándo. Si se quita, pasa a despliegue continuo: todo cambio que supera las validaciones se despliega automáticamente, sin intervención humana. En los dos casos CI es la precondición: checkout, build, tests y análisis estático aseguran que cada cambio esté compilado, probado y analizado antes de avanzar; sin un CI fiable, CD movería artefactos defectuosos o inestables. Si un test falla o no se cumple un quality gate —por ejemplo una cobertura por debajo del umbral o vulnerabilidades críticas detectadas por el SAST— el pipeline se detiene (fail early) y devuelve feedback inmediato al desarrollador.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Etapas típicas de un pipeline: de checkout a despliegue",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 7-13"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Continuous Delivery/Deployment y concepto de pipeline (CI como precondición de CD)",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 18-20"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Calidad del código: cobertura, SAST e integración con el pipeline",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 22-24"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Canary: monitoreo intensivo, promoción y rollback",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 31-32"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "titulo": "Encontrá los errores en este pipeline de CI/CD",
+      "tipo": "diagrama-error",
+      "tema_principal": "Orden y garantías de un pipeline de CI/CD",
+      "unidad_tema_principal": "Unidad Temática N°5 — CI/CD",
+      "temas_cruzados": [
+        "Fail early y quality gates",
+        "Artefacto inmutable",
+        "SAST dentro de CI",
+        "Canary y observabilidad"
+      ],
+      "pregunta": "Un equipo armó este pipeline con GitHub Actions para un microservicio Spring Boot. Funciona: cada push termina con la versión nueva en producción. Sin embargo, el diagrama tiene decisiones que contradicen lo que un pipeline de CI/CD debe garantizar.",
+      "consignas": [
+        "Encontrá los errores del pipeline y explicá qué garantía rompe cada uno.",
+        "¿Cómo reordenarías el pipeline y por qué ese orden protege lo que llega a producción?",
+        "¿Por qué la etapa de canary depende de tener métricas, logs y trazas, y qué se decide con ellas?"
+      ],
+      "diagrama": {
+        "titulo": "Pipeline de un microservicio (versión a revisar)",
+        "nodos": [
+          {
+            "id": "chk",
+            "label": "Checkout del commit",
+            "col": 0,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "bld",
+            "label": "Build con Maven",
+            "col": 1,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "tst",
+            "label": "Tests: si fallan, se sigue",
+            "col": 2,
+            "row": 1,
+            "tipo": "etapa",
+            "error": true
+          },
+          {
+            "id": "pkg",
+            "label": "Imagen Docker myapp:1.4.0",
+            "col": 3,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "pub",
+            "label": "Push al registro",
+            "col": 4,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "stg",
+            "label": "Deploy a staging",
+            "col": 4,
+            "row": 2,
+            "tipo": "etapa"
+          },
+          {
+            "id": "reb",
+            "label": "Rebuild de imagen para prod",
+            "col": 3,
+            "row": 2,
+            "tipo": "etapa",
+            "error": true
+          },
+          {
+            "id": "can",
+            "label": "Canary 5% + métricas",
+            "col": 2,
+            "row": 2,
+            "tipo": "etapa"
+          },
+          {
+            "id": "sast",
+            "label": "SAST con SonarQube",
+            "col": 1,
+            "row": 2,
+            "tipo": "etapa",
+            "error": true
+          }
+        ],
+        "aristas": [
+          {
+            "de": "chk",
+            "a": "bld"
+          },
+          {
+            "de": "bld",
+            "a": "tst"
+          },
+          {
+            "de": "tst",
+            "a": "pkg"
+          },
+          {
+            "de": "pkg",
+            "a": "pub"
+          },
+          {
+            "de": "pub",
+            "a": "stg",
+            "label": "tag 1.4.0"
+          },
+          {
+            "de": "stg",
+            "a": "reb"
+          },
+          {
+            "de": "reb",
+            "a": "can"
+          },
+          {
+            "de": "can",
+            "a": "sast"
+          }
+        ],
+        "errores": [
+          "Los tests no frenan el pipeline: si algún test falla, el pipeline debe detenerse (fail early) y no avanzar a etapas posteriores, con feedback inmediato al desarrollador; si no, se empaquetan y despliegan regresiones.",
+          "Se reconstruye la imagen para producción: el artefacto empaquetado es inmutable y se publica para no volver a construirse; un rebuild puede introducir variaciones, y lo que llega a producción ya no es exactamente lo que se probó en staging.",
+          "El SAST corre al final, después del despliegue: el análisis estático es parte de CI y se ejecuta típicamente después del build y antes del empaquetado, para corregir vulnerabilidades antes de desplegar; si detecta problemas críticos, el pipeline se detiene."
+        ]
+      },
+      "criterios_minimos": [
+        "fail early: si un test falla, el pipeline se detiene",
+        "quality gates (cobertura mínima, vulnerabilidades críticas) bloquean el avance",
+        "artefacto inmutable: se publica para no reconstruirlo; lo probado es lo desplegado",
+        "SAST en CI: después del build y antes del empaquetado",
+        "CI (checkout, build, tests, SAST) como precondición de CD",
+        "canary: porcentaje chico de tráfico real, monitoreo intensivo, promoción gradual o rollback"
+      ],
+      "respuesta_modelo": "Hay tres fallos. Los tests no detienen el pipeline: si un test falla, el pipeline tiene que frenar (fail early) y avisar de inmediato; seguir significa empaquetar y desplegar regresiones. La imagen se reconstruye para producción: el artefacto empaquetado es inmutable y se publica justamente para no tener que volver a construirlo, de modo que lo desplegado en producción sea exactamente lo que se probó en staging; un rebuild puede introducir variaciones y errores nuevos. Y el SAST corre al final, cuando ya hubo despliegue: el análisis estático forma parte de CI y se ejecuta típicamente después del build y antes del empaquetado, para detectar vulnerabilidades y malas prácticas antes de que el software llegue a un entorno.\n\nEl orden correcto es checkout, build, tests y cobertura, SAST, empaquetado, publicación, despliegue a staging y despliegue a producción con el mismo artefacto. Las etapas de CI validan cada cambio antes de avanzar, y si cualquier quality gate falla (cobertura bajo el umbral, vulnerabilidades críticas) el pipeline se detiene; así CD solo mueve artefactos válidos. El canary envía un porcentaje chico del tráfico real a la versión nueva y necesita observabilidad sólida, porque son las métricas de errores y tiempos de respuesta, junto con logs y trazas, las que deciden aumentar gradualmente el tráfico hasta el 100 % o hacer rollback hacia la versión anterior.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Testing automático, análisis estático, empaquetado y publicación",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 9-12"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Concepto de pipeline: CI como precondición para CD",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 19-20"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "SAST: ubicación e integración con el pipeline de CI/CD",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 23-24"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Canary: cómo funciona y desventajas",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 30-32"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Beneficios de Docker: versionado y rollbacks",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "p. 12"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "titulo": "Desplegar sin cortar: rolling update, Blue/Green, Canary y apagado ordenado",
+      "tipo": "desarrollo",
+      "tema_principal": "Estrategias de despliegue seguro (delivery techniques)",
+      "unidad_tema_principal": "Unidad Temática N°5 — CI/CD",
+      "temas_cruzados": [
+        "Readiness/liveness probes y health checks",
+        "Graceful shutdown",
+        "Observabilidad post-deploy",
+        "Feature toggles"
+      ],
+      "pregunta": "checkout corre en cinco réplicas en Kubernetes y se actualiza varias veces por semana. Para un nuevo motor de precios, riesgoso, se quiere validar con tráfico real sin exponer a todos los clientes. El equipo duda entre rolling update, Blue/Green y Canary, y teme perder pagos en curso cuando se apagan las réplicas viejas.",
+      "consignas": [
+        "Explicá cómo un rolling update mantiene la disponibilidad y qué papel cumplen las readiness/liveness probes y el graceful shutdown al reemplazar réplicas.",
+        "Compará Blue/Green y Canary en costo de infraestructura, forma de mover el tráfico y dependencia de la observabilidad, y justificá cuál elegirías para el motor de precios.",
+        "¿Qué aporta un feature toggle frente a estas estrategias cuando hay que apagar una funcionalidad sin volver a desplegar?"
+      ],
+      "criterios_minimos": [
+        "rolling: crea réplicas nuevas, espera que estén listas y recién retira las viejas",
+        "readiness: cuándo una réplica recibe tráfico; liveness: detecta procesos colgados",
+        "graceful shutdown: ante SIGTERM deja de aceptar peticiones, termina lo empezado, plazo antes de SIGKILL",
+        "rolling no es ideal para cambios que rompen la compatibilidad de la API",
+        "Blue/Green: dos entornos idénticos, cambio instantáneo, rollback inmediato, infraestructura duplicada",
+        "Canary: porcentaje chico de tráfico real que crece gradualmente; requiere métricas, logs y trazas",
+        "feature toggle: activar o desactivar sin re-deploy; deuda de flags si no se limpian"
+      ],
+      "respuesta_modelo": "Un rolling update reemplaza instancias de forma incremental: el orquestador crea réplicas nuevas, espera a que pasen las readiness probes —que indican cuándo pueden recibir tráfico— y recién entonces marca las viejas para terminar; las liveness probes, por su parte, detectan procesos colgados para reiniciarlos. Al retirar una réplica vieja entra en juego el graceful shutdown: ante SIGTERM la aplicación deja de aceptar peticiones nuevas, termina lo que estaba procesando (el pago en curso) y limpia lo pendiente dentro de un plazo, antes de recibir SIGKILL. Así no hay downtime, aunque durante un tiempo conviven dos versiones, por lo que esta estrategia no es ideal para cambios que rompen la compatibilidad de la API.\n\nBlue/Green mantiene dos entornos idénticos: se valida Green en paralelo y el balanceador conmuta todo el tráfico de golpe, con rollback casi inmediato, pero obliga a sostener infraestructura duplicada y a sincronizar datos. Canary ejecuta a la vez la versión estable y la candidata, manda un porcentaje chico de tráfico real a la nueva y lo aumenta gradualmente si las métricas son normales; no necesita duplicar todo, pero exige observabilidad sólida (métricas, logs, trazas) y un enrutamiento más complejo. Para el motor de precios conviene Canary, porque valida con tráfico real y limita el impacto. Un feature toggle agrega otra capa: el código ya está desplegado y una bandera decide en tiempo de ejecución si se habilita, así que ante un fallo basta con apagarla sin revertir el despliegue, a costa de acumular deuda de flags si no se limpian.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Delivery Techniques: Rolling update",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 27-29"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Blue/Green, Canary y comparación rápida",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 29-33"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Feature Toggles (Feature Flags)",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 33-35"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Health Check",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 23"
+        },
+        {
+          "unidad": "No declara unidad (guía interactiva; no tiene páginas)",
+          "tema": "Apagado ordenado: SIGTERM, terminar lo empezado y plazo",
+          "documento": "Una compra por dentro — Seguí qué ocurre desde el clic hasta la factura",
+          "paginas": "sección «Graceful shutdown y mecanismo de reenganche»"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "titulo": "Esperar bloqueado o reaccionar cuando llegan los datos",
+      "tipo": "desarrollo",
+      "tema_principal": "Programación reactiva frente al modelo bloqueante",
+      "unidad_tema_principal": "Anexo — Clientes HTTP y Docker Distroless",
+      "temas_cruzados": [
+        "Clientes HTTP y resiliencia (timeout, reintento, alternativa)",
+        "Event-Driven Architecture y colas (RabbitMQ)",
+        "WebSocket y comunicación en tiempo real",
+        "Redis como caché y mensajería ligera"
+      ],
+      "pregunta": "Una app de delivery muestra el seguimiento del pedido consultando al backend cada minuto, y cuando alguien se registra, el servicio de usuarios llama de forma sincrónica al de notificaciones para enviar el correo de bienvenida; si notificaciones está caído, el registro se queda esperando. El equipo evalúa pasar a un enfoque reactivo con Spring WebFlux.",
+      "consignas": [
+        "Compará esperar bloqueado una respuesta con suscribirse a un flujo que emite cuando hay datos, y explicá cuándo alcanza con un único valor asíncrono y cuándo hace falta una secuencia de valores.",
+        "Explicá por qué en un cliente reactivo importa decidir cuánto esperar, cuándo vale la pena reintentar y qué devolver como alternativa, y en qué se diferencia eso de dejar la llamada colgada.",
+        "Para avisar al usuario del cambio de estado del pedido y para el correo de bienvenida, justificá qué rol tendrían una cola de mensajes, un canal persistente con el navegador y una base en memoria, y por qué no son intercambiables."
+      ],
+      "criterios_minimos": [
+        "asíncrono = no bloquea el hilo mientras espera; el dato llega después y se reacciona",
+        "Mono: 0 o 1 valor (como un Optional asíncrono); Flux: 0 a N valores (como una List asíncrona)",
+        "sin polling: se reciben eventos en vez de preguntar cada minuto",
+        "mejor fallar rápido y controlado que colgar el sistema esperando una respuesta que nunca llega",
+        "timeout corta si tarda; retry solo si vale la pena; una alternativa ante el error",
+        "RabbitMQ: la cola actúa como buzón; si el consumidor está caído el mensaje espera; cada servicio consume a su ritmo",
+        "WebSocket: canal bidireccional y persistente, a diferencia de HTTP que cierra la conexión tras cada request",
+        "Redis: base en memoria muy rápida; pub/sub liviano y caché que evita llamadas innecesarias",
+        "EDA: servicios desacoplados que reaccionan a hechos publicados"
+      ],
+      "respuesta_modelo": "Con el modelo bloqueante el hilo queda esperando la respuesta; con el reactivo no se espera parado: se trabajan flujos de datos que llegan con el tiempo, uno se suscribe y reacciona cuando aparecen. Si lo que llega es como un `Optional` pero asíncrono (cero o un valor, por ejemplo la respuesta de un servicio) alcanza con un `Mono`; si son muchos valores a lo largo del tiempo (por ejemplo las actualizaciones sucesivas del pedido) hace falta un `Flux`. Eso reemplaza al polling: «pedido aceptado, en preparación, en camino» llegan como eventos y nadie pregunta cada minuto.\n\nLa asincronía no exime de pensar la resiliencia: es mejor fallar rápido y de forma controlada que colgar todo esperando una respuesta que no llega. Por eso el cliente reactivo define un tiempo máximo de espera (`timeout`), reintenta solo cuando vale la pena (`retry`) y captura el error para devolver una alternativa (`onErrorResume`), en lugar de quedar bloqueado como el registro que espera a notificaciones caído.\n\nEn cuanto a las tecnologías, no cumplen el mismo rol. RabbitMQ es un message broker: el servicio de usuarios publica el evento, la cola lo guarda como un buzón y notificaciones lo consume a su ritmo; si está caído, el mensaje espera, así que el registro ya no depende de él. WebSocket mantiene una conexión abierta y bidireccional con el navegador, ideal para empujar el cambio de estado del pedido sin que el cliente refresque, algo que HTTP clásico (que cierra la conexión tras cada request) no hace. Redis es una base en memoria: sirve de caché reactiva o de broker liviano con pub/sub para mensajes cortos, pero no es el buzón que retiene el correo pendiente ni el canal con el navegador. Cada una resuelve un problema distinto dentro de una arquitectura orientada a eventos.",
+      "fuentes": [
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Programación reactiva con Spring WebFlux: qué es, Mono y Flux",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 6-7"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Operadores de control y resiliencia (timeout, retry, onErrorResume)",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 8"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Patrón relacionado: EDA y streaming; caso ilustrativo con colas (RabbitMQ)",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 9-10"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Tecnologías para programación reactiva: Redis, WebSocket y RabbitMQ",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "pp. 10-11"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Event-Driven Architecture: desacoplamiento y amortiguación de picos",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 27"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "titulo": "Encontrá los errores: dónde trazar los límites de los servicios",
+      "tipo": "diagrama-error",
+      "tema_principal": "Límites de servicio con Domain-Driven Design",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Bounded context y lenguaje ubicuo",
+        "Context mapping y Anti-Corruption Layer",
+        "Database per Service",
+        "Nano-servicios y God services"
+      ],
+      "pregunta": "Una tienda migra su monolito a servicios. El equipo agrupó todo lo comercial en un único servicio, creó un servicio solo para formatear fechas y dejó que soporte consulte directamente la base de ventas para ver las compras de un cliente. El diagrama muestra el resultado, con varias decisiones que van a traer problemas.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá qué problema de diseño introduce cada uno.",
+        "Explicá cómo dividirías el dominio de esta tienda y qué significa que «cliente» no tenga el mismo sentido en ventas que en soporte.",
+        "Soporte necesita saber qué compró un cliente: justificá qué tipo de relación entre contextos y qué forma de comunicación respetan los límites, y qué papel podría cumplir una capa de traducción."
+      ],
+      "diagrama": {
+        "titulo": "Tienda migrada a servicios (versión a revisar)",
+        "nodos": [
+          {
+            "id": "cli",
+            "label": "Cliente web",
+            "col": 0,
+            "row": 1,
+            "tipo": "cliente"
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway",
+            "col": 1,
+            "row": 1,
+            "tipo": "gateway"
+          },
+          {
+            "id": "ven",
+            "label": "Ventas + pagos + logística",
+            "col": 2,
+            "row": 0,
+            "tipo": "servicio",
+            "error": true
+          },
+          {
+            "id": "nan",
+            "label": "Servicio de formato de fecha",
+            "col": 2,
+            "row": 1,
+            "tipo": "servicio",
+            "error": true
+          },
+          {
+            "id": "sop",
+            "label": "Soporte (reclamos)",
+            "col": 2,
+            "row": 2,
+            "tipo": "servicio"
+          },
+          {
+            "id": "dbv",
+            "label": "Base de ventas",
+            "col": 4,
+            "row": 0,
+            "tipo": "db"
+          },
+          {
+            "id": "dbs",
+            "label": "Base de soporte",
+            "col": 4,
+            "row": 2,
+            "tipo": "db"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "cli",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "ven"
+          },
+          {
+            "de": "gw",
+            "a": "sop"
+          },
+          {
+            "de": "ven",
+            "a": "nan",
+            "label": "llama"
+          },
+          {
+            "de": "ven",
+            "a": "dbv"
+          },
+          {
+            "de": "sop",
+            "a": "dbs"
+          },
+          {
+            "de": "sop",
+            "a": "dbv",
+            "label": "SQL",
+            "error": true
+          }
+        ],
+        "errores": [
+          "«Ventas + pagos + logística» en un solo servicio es un God service: mezcla subdominios con vocabulario, reglas y objetivos propios y termina siendo un monolito distribuido. Cada servicio debería representar un bounded context.",
+          "Un servicio solo para formatear fechas es un nano-servicio: no representa una capacidad de negocio y genera más sobrecarga (red, despliegue, operación) que valor.",
+          "Soporte lee la base de ventas con SQL directo: en Database per Service nadie accede a la base de otro servicio; los datos de otro dominio se piden por su API o por eventos publicados."
+        ]
+      },
+      "criterios_minimos": [
+        "cada servicio debe representar un bounded context: límite dentro del cual un modelo es válido y consistente",
+        "God services: monolitos distribuidos; nano-servicios: más sobrecarga que valor; acoplamiento innecesario",
+        "dividir por dominio y capacidad de negocio, no por capas técnicas",
+        "subdominios (ventas, logística, atención) con su propio vocabulario y reglas",
+        "lenguaje ubicuo atado al contexto: «cliente» compra en ventas y reclama en soporte; el mismo término puede significar cosas distintas sin confusión",
+        "Database per Service: nadie accede a la base de otro; solo por API o eventos",
+        "context mapping: Customer-Supplier (uno depende del otro), Partnership, Shared Kernel (riesgo de acoplamiento)",
+        "Anti-Corruption Layer: capa de traducción que protege al contexto del modelo del otro"
+      ],
+      "respuesta_modelo": "Hay tres errores. Agrupar ventas, pagos y logística en un solo servicio produce un God service: son subdominios con vocabulario y reglas propias, y juntarlos genera un monolito distribuido con acoplamiento innecesario. El servicio de formato de fechas es el extremo opuesto, un nano-servicio que no representa ninguna capacidad de negocio y agrega más sobrecarga que valor. Y la flecha de SQL de soporte hacia la base de ventas viola Database per Service: nadie debe acceder directamente a la base de otro servicio; la única vía es su API o los eventos que publica.\n\nDomain-Driven Design propone partir del dominio del negocio y no de aspectos técnicos: el dominio de la tienda (ventas, pagos, logística, soporte) se divide en subdominios, cada uno con su lenguaje ubicuo y su bounded context. «Cliente» en ventas es quien compra y en soporte es quien reclama; no pasa nada porque el significado difiera, siempre que dentro de cada contexto no haya confusión y el modelo de uno no se filtre en el otro. Cuando soporte necesita las compras, entran en juego el context mapping y los eventos o la API: soporte queda como cliente que depende de ventas (relación Customer-Supplier), y puede interponer una Anti-Corruption Layer que traduzca el modelo de ventas al suyo para no contaminar su propio lenguaje.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Domain-Driven Design: bounded context, nano-servicios y God services",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 35"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Dominio y lenguaje ubicuo",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 36"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Bounded Context y Context Mapping (Partnership, Customer-Supplier, Shared Kernel, ACL)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 37"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Database Per Service",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 31"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Especializados: límites correctos de dominio",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 6"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "titulo": "Cobertura al 95 % y aun así el pipeline se detiene",
+      "tipo": "desarrollo",
+      "tema_principal": "Cobertura de código y SAST como quality gates",
+      "unidad_tema_principal": "Unidad Temática N°5 — CI/CD",
+      "temas_cruzados": [
+        "Testing automático y fail early",
+        "Prácticas de integración continua (build verde, feedback)",
+        "Herramientas de calidad (SonarQube, JaCoCo)",
+        "Seguridad preventiva en el pipeline"
+      ],
+      "pregunta": "Un equipo configuró su pipeline para que falle si la cobertura baja del 80 % o si el análisis estático encuentra vulnerabilidades críticas. Un pull request llega con 95 % de cobertura y aun así el pipeline lo detiene por el análisis de seguridad; otro llega sin hallazgos de seguridad, pero con la cobertura en 60 % y también se frena. Un integrante propone eliminar uno de los dos controles «porque se pisan».",
+      "consignas": [
+        "Explicá por qué los dos controles no son redundantes: qué mide cada uno, qué no puede decir y por qué los dos resultados del escenario no se contradicen.",
+        "Interpretá la idea de que una cobertura alta no garantiza calidad pero una baja indica riesgo, y por qué medir ramas aporta algo que medir solo líneas no aporta.",
+        "Argumentá qué gana el equipo al convertir ambos controles en quality gates automáticos del pipeline en lugar de revisarlos a mano al final, y qué efecto tiene sobre el feedback al desarrollador."
+      ],
+      "criterios_minimos": [
+        "cobertura: porcentaje del código ejecutado por los tests; mide la eficacia de las pruebas, no tanto la calidad del código",
+        "SAST: examina código o binarios sin ejecutar la aplicación buscando vulnerabilidades y malas prácticas; técnica preventiva",
+        "SAST detecta inyecciones, dependencias vulnerables, fugas de secretos, validaciones faltantes; la cobertura no",
+        "cobertura alta no garantiza calidad; cobertura baja indica riesgo (líneas o ramas sin validar)",
+        "cobertura de ramas: todas las rutas de decisión (if/else, switch) probadas; la de líneas solo pide que cada línea corra una vez",
+        "quality gate: el pipeline falla si no se cumple el umbral",
+        "fail early: si algo falla el pipeline se detiene y no avanza; feedback inmediato al desarrollador",
+        "detectar antes de desplegar reduce el costo de corregir"
+      ],
+      "respuesta_modelo": "No son redundantes porque miden cosas distintas. La cobertura dice qué porcentaje del código ejecutaron los tests; evalúa la eficacia de las pruebas, no la calidad del código en sí. El SAST examina el código o los binarios sin ejecutar la aplicación, buscando patrones de vulnerabilidades y malas prácticas: inyecciones SQL o de comandos, dependencias vulnerables, secretos expuestos o validaciones faltantes. Por eso los dos resultados no se contradicen: un pull request puede tener casi todo el código ejecutado por los tests y a la vez contener una vulnerabilidad que ninguna prueba busca, y otro puede estar limpio en seguridad y tener zonas enteras sin probar. Eliminar un control dejaría ciega a una de las dos dimensiones.\n\nUna cobertura alta no garantiza calidad (que una línea se ejecute no prueba que se verifique lo importante), pero una baja indica riesgo: hay código que nadie valida y puede ocultar errores. La cobertura de ramas evalúa si se recorrieron todas las rutas de decisión (los dos lados de un `if/else`), algo que la de líneas no exige. Convertir ambos controles en quality gates dentro del pipeline hace que el incumplimiento detenga el avance y devuelva feedback inmediato (fail early), en vez de descubrirlo al final: se corrige cuando es más barato y la base de código se mantiene en un estado confiable.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Calidad del código: cobertura, tipos de cobertura y quality gates",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 22-23"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "SAST: qué es, qué detecta e integración con el pipeline",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 23-24"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Testing automático: fail early y objetivo mínimo de cobertura",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 9"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Análisis estático (SAST) dentro del pipeline",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 10"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Integración continua: prácticas recomendadas y beneficios",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 17"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "titulo": "Completá el diagrama: cómo encuentra Pedidos a las instancias de Pagos",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Service Discovery en entornos dinámicos",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Load balancer y estrategias de balanceo",
+        "Health checks",
+        "Contenedores y orquestadores (direcciones que cambian)",
+        "Diferencia con el monolito (llamada en memoria)"
+      ],
+      "pregunta": "El servicio `Pedidos` debe llamar a `Pagos`, que corre en varias instancias dentro de contenedores que se crean y destruyen todo el tiempo, por lo que sus direcciones cambian constantemente. El diagrama muestra la arquitectura propuesta, con tres piezas ocultas con un «?» que permiten encontrar solo a las instancias sanas.",
+      "consignas": [
+        "¿Qué va en cada «?» y qué problema resuelve cada pieza cuando las direcciones de las instancias cambian?",
+        "Compará el descubrimiento del lado del cliente con el del lado del servidor, indicá cuál refleja el diagrama y qué se gana y qué se pierde con esa elección.",
+        "¿Qué pasaría con el tráfico si el registro conservara a la instancia caída, y qué papel juega el balanceador al repartir entre las instancias vivas?"
+      ],
+      "diagrama": {
+        "titulo": "Llamada de Pedidos a Pagos",
+        "nodos": [
+          {
+            "id": "ped",
+            "label": "Servicio Pedidos",
+            "col": 0,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "lb",
+            "label": "Load balancer / gateway",
+            "col": 1,
+            "row": 1,
+            "tipo": "proxy",
+            "oculto": true,
+            "pista": "recibe y reenvía"
+          },
+          {
+            "id": "reg",
+            "label": "Service Registry",
+            "col": 2,
+            "row": 0,
+            "tipo": "db",
+            "oculto": true,
+            "pista": "catálogo dinámico"
+          },
+          {
+            "id": "hc",
+            "label": "Health checks",
+            "col": 2,
+            "row": 2,
+            "tipo": "otro",
+            "oculto": true,
+            "pista": "verifica la salud"
+          },
+          {
+            "id": "p1",
+            "label": "Pagos · instancia 1",
+            "col": 4,
+            "row": 0,
+            "tipo": "servicio"
+          },
+          {
+            "id": "p2",
+            "label": "Pagos · instancia 2",
+            "col": 4,
+            "row": 1,
+            "tipo": "servicio"
+          },
+          {
+            "id": "p3",
+            "label": "Pagos · inst. 3 (caída)",
+            "col": 4,
+            "row": 2,
+            "tipo": "servicio"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "ped",
+            "a": "lb"
+          },
+          {
+            "de": "lb",
+            "a": "reg",
+            "label": "busca"
+          },
+          {
+            "de": "lb",
+            "a": "p1",
+            "label": "envía"
+          },
+          {
+            "de": "lb",
+            "a": "p2",
+            "label": "envía"
+          },
+          {
+            "de": "p1",
+            "a": "reg",
+            "label": "alta"
+          },
+          {
+            "de": "hc",
+            "a": "p3",
+            "label": "sondea"
+          },
+          {
+            "de": "hc",
+            "a": "reg",
+            "label": "baja"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "en el monolito «descubrir» es invocar un método en memoria; en microservicios cada servicio vive en su propio proceso o contenedor",
+        "las direcciones IP y puertos cambian constantemente; sin descubrimiento el sistema se rompe",
+        "Service Registry: base dinámica donde cada servicio se anota al arrancar y se borra al apagarse",
+        "mecanismos de salud: el registro elimina de su lista a los servicios caídos",
+        "client-side: el cliente consulta al registro (control total; lógica repetida en muchos clientes)",
+        "server-side: el cliente llama a un load balancer o gateway que consulta al registro y reenvía (centralización; dependencia de un intermediario)",
+        "load balancer: evita sobrecarga y el punto único de falla; reparte con Round Robin, Least Connections, IP Hash",
+        "el health check usa un endpoint de salud; el orquestador decide si enviar tráfico o reiniciar"
+      ],
+      "respuesta_modelo": "El primer «?» es el load balancer o gateway, que recibe la petición de `Pedidos` y la reenvía a una instancia. El segundo es el Service Registry, la base dinámica donde cada instancia de `Pagos` se anota al arrancar y se borra al apagarse; el balanceador consulta ahí dónde está cada una en ese momento. El tercero son los health checks: sondean la salud de cada instancia a través de su endpoint y hacen que el registro elimine a las caídas. Todo esto es necesario porque en un monolito descubrir otra funcionalidad es llamar a un método en memoria, pero en microservicios cada servicio vive en su propio contenedor y en entornos dinámicos las direcciones cambian constantemente, así que codificar IP y puertos a mano rompe el sistema.\n\nEl diagrama refleja un descubrimiento del lado del servidor: `Pedidos` solo conoce al balanceador, que consulta el registro y reenvía. Se gana centralización de la lógica y clientes más simples; se pierde porque aparece una dependencia de un intermediario. En el descubrimiento del lado del cliente, `Pedidos` consultaría directamente al registro: tendría control total, pero repetiría la lógica de descubrimiento en cada cliente. Si el registro conservara a la instancia 3 caída, el balanceador podría enviarle peticiones y los usuarios recibirían fallas aunque haya instancias sanas. El balanceador, además, evita la sobrecarga de un único servidor y el punto único de falla, repartiendo la carga con estrategias como Round Robin, Least Connections o IP Hash.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Service Discovery: monolito vs microservicios; client-side y server-side; registro y health checks",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 29-30"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Health Check",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 23"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Load Balancer: problemas sin balanceo y estrategias",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 38"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "API Gateway: integración con service discovery y balanceo",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 22"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Patrones: escalabilidad horizontal dirigida, orquestadores y service discovery",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 17"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "titulo": "Un reporte que necesita datos de tres servicios",
+      "tipo": "desarrollo",
+      "tema_principal": "Database per Service y acceso a datos entre servicios",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Joins y transacciones ACID del monolito",
+        "API Composition y CQRS",
+        "SAGA y consistencia eventual",
+        "Latencia y sobrecarga de comunicación"
+      ],
+      "pregunta": "Una empresa descompuso su monolito en servicios de pedidos, pagos e inventario, cada uno con su propia base de datos. Antes, un reporte gerencial se resolvía con un único join entre tablas y la operación de confirmar un pedido era una sola transacción. Ahora el equipo de reportes propone «conectarse directo a las tres bases, solo para leer».",
+      "consignas": [
+        "Compará lo que daba la base compartida del monolito con lo que se pierde y se gana cuando cada servicio es dueño exclusivo de sus datos.",
+        "Explicá por qué la propuesta del equipo de reportes contradice el patrón y qué alternativas lo respetan, indicando qué hay que aceptar a cambio.",
+        "Si dos servicios necesitaran un mismo dato con mucha frecuencia, ¿qué costos de latencia y consistencia aparecen al pedirlo por API o por eventos en vez de por un join, y cómo se decide si conviene aceptarlos?"
+      ],
+      "criterios_minimos": [
+        "monolito: base compartida; permite joins y consultas complejas y transacciones ACID, pero genera fuerte acoplamiento",
+        "un cambio de esquema puede romper a otros módulos; difícil escalar; se pierde autonomía de los equipos",
+        "Database per Service: cada servicio es dueño exclusivo de sus datos; nadie accede a la base de otro",
+        "la única forma de consultar o modificar datos ajenos es su API o eventos publicados",
+        "sin transacción ACID entre servicios: consistencia eventual, SAGA con pasos compensatorios",
+        "lecturas entre dominios: API Composition o CQRS construyen vistas sin dependencia a nivel de almacenamiento",
+        "Transactional Outbox / CDC para publicar eventos de forma confiable",
+        "costo: sobrecarga de comunicación por red, latencia y consistencia eventual"
+      ],
+      "respuesta_modelo": "En el monolito todos los módulos comparten una base de datos: eso permite consultas complejas con joins y transacciones ACID que actualizan varias tablas de una sola vez, pero genera un fuerte acoplamiento: un cambio de esquema puede romper a otros módulos, es difícil escalar si todos dependen del mismo motor y los equipos pierden autonomía. Con Database per Service cada servicio es dueño exclusivo de sus datos: se gana autonomía real de cambio y de despliegue, y se pierde el join directo y la transacción única, lo que obliga a trabajar con consistencia eventual y patrones como SAGA, con pasos locales y compensaciones.\n\nLa propuesta de reportes contradice el patrón porque, aunque sea solo de lectura, vuelve a crear dependencias ocultas sobre los esquemas de otros servicios: si pedidos cambia una tabla, el reporte se rompe sin aviso. Las alternativas respetuosas son la composición de APIs, donde se consulta a cada servicio por su contrato y se une la información, o una vista de lectura construida a partir de eventos (CQRS), publicados con Transactional Outbox o CDC para no perder integridad. A cambio se acepta consistencia eventual y la sobrecarga de comunicación por red, que agrega latencia, sobre todo si no se diseña ni se cachea bien. Si el mismo dato se pide con mucha frecuencia, se evalúa ese costo frente a la independencia que se protege: en microservicios la integración entre dominios es por contratos externos, no por acceso directo a la base de otro.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Database Per Service",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 31"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "SAGA: transacciones distribuidas y consistencia eventual",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 32"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Patrones: gestión de datos (SAGA, Outbox/CDC, API Composition, CQRS)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 16"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Desventajas: sobrecarga de comunicación y consistencia de datos",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 10"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Autónomos: datos propios por servicio",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 4"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "titulo": "Encontrá los errores: escalar para un pico de ventas",
+      "tipo": "diagrama-error",
+      "tema_principal": "Escalabilidad horizontal, elasticidad y manejo del estado",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Monolito vs microservicios (escalar todo o solo lo necesario)",
+        "API Gateway redundante y punto único de falla",
+        "Contenedores Docker y despliegue rápido",
+        "Autoescalado por métricas"
+      ],
+      "pregunta": "Durante una campaña, el tráfico se concentra en el servicio de pedidos. El equipo respondió agregando instancias, pero el sistema sigue mostrando fallas y gasta recursos de más. El diagrama muestra cómo quedó la arquitectura tras el cambio, con decisiones que van a traer problemas.",
+      "consignas": [
+        "Encontrá los errores del diagrama y explicá qué principio de escalabilidad contradice cada uno.",
+        "Compará escalar verticalmente con escalar horizontalmente y justificá por qué la segunda exige tratar el estado de forma especial.",
+        "Diferenciá escalabilidad de elasticidad y explicá por qué en microservicios la capacidad se ajusta de manera dirigida y no sobre todo el sistema, a diferencia de lo que ocurre con un monolito."
+      ],
+      "diagrama": {
+        "titulo": "Tienda durante el pico de ventas (versión a revisar)",
+        "nodos": [
+          {
+            "id": "cli",
+            "label": "Clientes",
+            "col": 0,
+            "row": 1,
+            "tipo": "cliente"
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway (1 instancia)",
+            "col": 1,
+            "row": 1,
+            "tipo": "gateway",
+            "error": true
+          },
+          {
+            "id": "p1",
+            "label": "Pedidos A (sesión local)",
+            "col": 2,
+            "row": 0,
+            "tipo": "servicio",
+            "error": true
+          },
+          {
+            "id": "p2",
+            "label": "Pedidos B (sesión local)",
+            "col": 2,
+            "row": 1,
+            "tipo": "servicio",
+            "error": true
+          },
+          {
+            "id": "cat",
+            "label": "Catálogo (3 instancias)",
+            "col": 2,
+            "row": 2,
+            "tipo": "servicio",
+            "error": true
+          },
+          {
+            "id": "db",
+            "label": "Base de datos de pedidos",
+            "col": 4,
+            "row": 1,
+            "tipo": "db"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "cli",
+            "a": "gw"
+          },
+          {
+            "de": "gw",
+            "a": "p1"
+          },
+          {
+            "de": "gw",
+            "a": "p2"
+          },
+          {
+            "de": "gw",
+            "a": "cat"
+          },
+          {
+            "de": "p1",
+            "a": "db"
+          },
+          {
+            "de": "p2",
+            "a": "db"
+          }
+        ],
+        "errores": [
+          "El API Gateway corre en una sola instancia: debería desplegarse de forma redundante, stateless y con escalado horizontal para evitar un punto único de falla en la entrada del sistema.",
+          "Las instancias de Pedidos guardan la sesión en su propia memoria: el estado queda «pegado» a una instancia concreta y ninguna puede reemplazar a otra. Para escalar horizontalmente conviene que sean stateless o que el estado viva en almacenamiento compartido, cachés o colas externas.",
+          "Catálogo se replicó en tres instancias aunque el pico está en Pedidos: la ventaja de los microservicios es la escalabilidad dirigida (escalar solo lo que enfrenta mayor carga); replicar todo se parece a lo que hace un monolito y desperdicia recursos."
+        ]
+      },
+      "criterios_minimos": [
+        "vertical: más CPU, RAM o almacenamiento en una máquina; límite práctico, costoso o inviable",
+        "horizontal: más instancias idénticas que reparten la carga; más flexible",
+        "stateless es más simple de replicar; con estado hace falta almacenamiento compartido, replicación, sharding o cachés/colas externas",
+        "evitar que el estado quede pegado a una instancia concreta",
+        "escalabilidad dirigida: escalar solo los servicios que lo necesitan; monolito replica todo el artefacto o escala vertical",
+        "elasticidad: aumentar y disminuir recursos automáticamente según la demanda",
+        "autoescalado por métricas (CPU, memoria, RPS, latencia) con umbrales alineados a SLO/SLI",
+        "gateway redundante y stateless para evitar punto único de falla"
+      ],
+      "respuesta_modelo": "Hay tres errores. El API Gateway en una sola instancia crea un punto único de falla justo en la entrada: debería desplegarse de forma redundante, stateless y con escalado horizontal. Las instancias de Pedidos guardan la sesión en su memoria local, de modo que el estado queda pegado a cada instancia y ninguna puede reemplazar a otra; el estado tendría que vivir fuera, en almacenamiento compartido, cachés o colas externas, o en estrategias como replicación o sharding si es una base de datos. Y Catálogo se escaló sin necesidad cuando la carga está en Pedidos: contradice la escalabilidad dirigida de los microservicios.\n\nEl escalado vertical agrega CPU, memoria o almacenamiento a un solo servidor, pero tiene un límite práctico y puede volverse costoso o inviable; el horizontal agrega instancias idénticas que reparten el trabajo y es más flexible, a condición de que los componentes sean fáciles de replicar, es decir, sin estado pegado. La escalabilidad es la capacidad de crecer ante más demanda sin perder rendimiento; la elasticidad es subir y bajar los recursos automáticamente según la demanda, apoyándose en métricas como CPU, memoria, RPS o latencia con umbrales alineados a los SLO. En un monolito el módulo que recibe el pico no puede escalarse aislado: se replica todo el artefacto o se aumentan los recursos de la instancia. En microservicios se acompaña el pico solo en los servicios que lo necesitan y se reduce cuando el tráfico baja, con mejor uso de recursos y control de costos; los contenedores, que se inician en segundos, facilitan esa respuesta rápida.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Escalabilidad: vertical, horizontal, elasticidad y estado (stateless)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 7-9"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Monolitos vs Microservicios: escalado",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 6"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "API Gateway: alta disponibilidad y escalado",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 22"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Beneficios de Docker: despliegue rápido y escalabilidad",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "p. 11"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "titulo": "«Somos resilientes porque tenemos circuit breaker»",
+      "tipo": "desarrollo",
+      "tema_principal": "Resiliencia como propiedad medible y verificable",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "SLI, SLO y error budgets",
+        "The Four Golden Signals",
+        "Observabilidad de tres señales y MTTR",
+        "Redundancia, RTO y RPO"
+      ],
+      "pregunta": "En una revisión de arquitectura, un equipo afirma que su sistema es resiliente porque usa timeouts, reintentos y circuit breakers en todas las llamadas. Nunca midió cuánto tarda en recuperarse de un incidente, no tiene objetivos de servicio definidos y jamás ensayó una caída real. Una persona del equipo sostiene que «resiliente» significa que el sistema nunca falla.",
+      "consignas": [
+        "Explicá por qué tener los patrones de protección no alcanza para afirmar que un sistema es resiliente y qué aporta la parte operativa.",
+        "Relacioná los SLI y SLO, las cuatro señales doradas y la observabilidad con la decisión de cuándo priorizar cambios y cuándo estabilidad.",
+        "Discutí la idea de que resiliente es «nunca fallar»: qué significa fallar con gracia, y cómo la redundancia, los objetivos de recuperación y las pruebas periódicas sostienen esa postura ante un incidente real."
+      ],
+      "criterios_minimos": [
+        "resiliencia = resistir, recuperarse y adaptarse ante fallos manteniendo funcionalidad básica y niveles de servicio (SLO)",
+        "combina diseño (timeouts, reintentos, circuit breakers, bulkheads, rate limiting) y operación (observabilidad, health checks, graceful shutdown)",
+        "observabilidad de tres señales correlacionadas por trace-id: detectar antes, diagnosticar mejor, acortar el MTTR",
+        "SLI/SLO y error budgets para decidir cambio vs. estabilidad",
+        "cuatro señales: latencia, tasa de errores, tráfico, saturación",
+        "fallar con gracia: degradación controlada en lugar de interrupción total; recuperarse rápido y aprender de cada incidente",
+        "RTO (tiempo) y RPO (punto de datos), redundancia por zonas/regiones, backups verificados, failover ensayado",
+        "es medible y verificable: pruebas de resiliencia periódicas (game days, chaos testing controlado)"
+      ],
+      "respuesta_modelo": "Los patrones de diseño (timeouts, reintentos con backoff, circuit breakers, bulkheads, rate limiting) limitan el alcance de las fallas, pero la resiliencia combina diseño y operación: sin observabilidad de las tres señales correlacionadas por trace-id no se detecta a tiempo ni se diagnostica bien, y no se puede acortar el tiempo de recuperación (MTTR); los health checks y el graceful shutdown evitan impactos durante despliegues y rotación de instancias. Además, no se puede afirmar algo que no se mide: la resiliencia es medible y verificable.\n\nSe gestiona con SLI y SLO y con error budgets, que permiten decidir cuándo conviene seguir cambiando y cuándo frenar para estabilizar. Las cuatro señales doradas (latencia, tasa de errores, tráfico y saturación) son el punto de partida de qué observar: si la latencia y los errores se disparan o un recurso se acerca a la saturación, el sistema se está alejando de su objetivo. Y se valida con pruebas periódicas, como game days o chaos testing controlado, para comprobar que los mecanismos funcionan cuando de verdad se los necesita.\n\nResiliencia no es «nunca falla»: es fallar con gracia (preferir una degradación controlada antes que una interrupción total), recuperarse rápido y aprender de cada incidente. A nivel de continuidad del negocio se planifican objetivos de recuperación como RTO (cuánto tiempo) y RPO (hasta qué punto de datos), con redundancia por zonas o regiones, copias de seguridad verificadas y procedimientos de failover ensayados.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Resiliencia: diseño, operación, datos y medición",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "pp. 14-15"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Tolerancia a fallos: redundancia y replicación",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 11"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Patrones: observabilidad, SLI/SLO, error budgets y pruebas de resiliencia",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 16"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Gestión de errores: notificación y alertas basadas en SLO/SLI",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 13"
+        },
+        {
+          "unidad": "Unidad Temática N°4",
+          "tema": "The Four Golden Signals",
+          "documento": "Programación IV · Back End — Unidad Temática N°4: Observability (Material de Estudio)",
+          "paginas": "pp. 6-8"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "titulo": "Completá el diagrama: del código terminado a la imagen publicada",
+      "tipo": "diagrama-completar",
+      "tema_principal": "Git Flow, versionado semántico y proceso de release",
+      "unidad_tema_principal": "Unidad Temática N°5 — CI/CD",
+      "temas_cruzados": [
+        "Versionado semántico (SemVer)",
+        "Automatización de releases con GitHub Actions",
+        "Artefacto inmutable e imágenes Docker versionadas",
+        "Rollback y post-release"
+      ],
+      "pregunta": "Un equipo termina la funcionalidad de login y prepara la versión 1.0.0 de su servicio, que se publica como imagen Docker. Poco después de salir a producción aparece un error crítico. El diagrama muestra el flujo de ramas y publicación que sigue el equipo, con tres piezas ocultas con un «?».",
+      "consignas": [
+        "¿Qué va en cada «?» y qué función cumple cada pieza dentro del flujo, frente a trabajar todo sobre una única rama?",
+        "Explicá por qué la publicación se dispara por el etiquetado de una versión y no por cada push, y cómo se relaciona esa versión con SemVer y con la imagen que llega al registro (reproducibilidad y rollback).",
+        "Ante el error en producción, justificá por qué la corrección sale de una rama creada desde `main` y no desde `develop`, y qué número de versión resulta y qué comunica."
+      ],
+      "diagrama": {
+        "titulo": "Del feature a la imagen en el registro",
+        "nodos": [
+          {
+            "id": "fea",
+            "label": "feature/login",
+            "col": 0,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "dev",
+            "label": "develop",
+            "col": 1,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "rel",
+            "label": "release/1.0.0",
+            "col": 2,
+            "row": 1,
+            "tipo": "etapa",
+            "oculto": true,
+            "pista": "prepara la versión"
+          },
+          {
+            "id": "mai",
+            "label": "main",
+            "col": 3,
+            "row": 1,
+            "tipo": "etapa"
+          },
+          {
+            "id": "tag",
+            "label": "Tag v1.0.0",
+            "col": 4,
+            "row": 1,
+            "tipo": "etapa",
+            "oculto": true,
+            "pista": "marca la versión"
+          },
+          {
+            "id": "hot",
+            "label": "hotfix/1.0.1",
+            "col": 3,
+            "row": 0,
+            "tipo": "etapa",
+            "oculto": true,
+            "pista": "corrige producción"
+          },
+          {
+            "id": "pip",
+            "label": "Pipeline de release",
+            "col": 4,
+            "row": 2,
+            "tipo": "etapa"
+          },
+          {
+            "id": "reg",
+            "label": "Registro de imágenes Docker",
+            "col": 3,
+            "row": 2,
+            "tipo": "otro"
+          }
+        ],
+        "aristas": [
+          {
+            "de": "fea",
+            "a": "dev",
+            "label": "merge"
+          },
+          {
+            "de": "dev",
+            "a": "rel",
+            "label": "crea"
+          },
+          {
+            "de": "rel",
+            "a": "mai",
+            "label": "merge"
+          },
+          {
+            "de": "mai",
+            "a": "tag",
+            "label": "marca"
+          },
+          {
+            "de": "tag",
+            "a": "pip",
+            "label": "dispara"
+          },
+          {
+            "de": "pip",
+            "a": "reg",
+            "label": "push"
+          },
+          {
+            "de": "mai",
+            "a": "hot",
+            "label": "desde"
+          }
+        ]
+      },
+      "criterios_minimos": [
+        "main: código en producción; develop: código listo para la próxima versión",
+        "feature/*: nuevas funcionalidades; release/*: preparar una versión antes del despliegue; hotfix/*: errores críticos en producción",
+        "el modelo permite desarrollo paralelo sin interferir y mantiene una rama principal estable",
+        "release process: freeze, build y test, tag y release, deploy, post-release (monitoreo y rollback)",
+        "SemVer MAJOR.MINOR.PATCH: PATCH corrige errores sin alterar la funcionalidad; MAJOR cambios incompatibles; MINOR funcionalidades compatibles",
+        "la etiqueta vX.Y.Z identifica una versión; el pipeline de GitHub Actions se dispara con el tag y publica la imagen",
+        "artefacto inmutable y versionado: reproducible, auditable; versionado de imágenes permite rollback",
+        "hotfix desde main porque main es lo que está en producción; develop tiene cambios aún no liberados"
+      ],
+      "respuesta_modelo": "El primer «?» es la rama `release/1.0.0`, que se crea desde `develop` para preparar la versión antes del despliegue y luego se integra a `main`. El segundo es el tag `v1.0.0`, la etiqueta que identifica la versión sobre `main` y que dispara el pipeline de publicación. El tercero es `hotfix/1.0.1`, creada desde `main` para corregir el error crítico en producción. Separar las ramas permite el desarrollo paralelo de funcionalidades sin interferir, tener una rama principal estable que contiene lo que está en producción, y una rama de desarrollo con lo que está listo para la próxima versión, además de facilitar releases y hotfixes.\n\nEl pipeline se dispara por el tag y no por cada push porque una versión es un hito controlado del release process (congelar, construir y probar, etiquetar y documentar, desplegar y monitorear), no cada cambio. La etiqueta sigue SemVer (MAJOR.MINOR.PATCH), que comunica el impacto de actualizar; la imagen construida con esa versión es un artefacto inmutable, reproducible y auditable, y con las imágenes versionadas se puede volver a una versión anterior si algo sale mal (rollback). El hotfix sale de `main` porque ahí está lo que corre en producción; `develop` ya contiene cambios que todavía no se liberaron. Al corregir un error sin alterar la funcionalidad existente, corresponde incrementar PATCH: de 1.0.0 a 1.0.1.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Modelos de branching: Git Flow, ramas principales y de soporte",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 14-15"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Versionado semántico (SemVer)",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 25"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Release Process: etapas y automatización con GitHub Actions",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "pp. 25-26"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Empaquetado: artefacto inmutable y versionado",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 11"
+        },
+        {
+          "unidad": "Unidad Temática 3",
+          "tema": "Beneficios de Docker: versionado y rollbacks",
+          "documento": "Programación IV · Back End — Unidad Temática 3: Docker (Material de Estudio)",
+          "paginas": "p. 12"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "titulo": "Un campo nuevo obligatorio y los clientes que dejan de funcionar",
+      "tipo": "desarrollo",
+      "tema_principal": "Evolución de contratos entre servicios",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "Versionado semántico (SemVer)",
+        "Tolerant reader y compatibilidad hacia atrás",
+        "Clientes HTTP y DTOs propios",
+        "Contratos de eventos"
+      ],
+      "pregunta": "El servicio de usuarios cambió su endpoint de registro: ahora exige un campo nuevo (`country`) y valida una longitud mínima de contraseña. Los clientes que seguían enviando el payload viejo reciben un 400. Además, un equipo había copiado los DTOs de usuarios dentro de su proyecto y su aplicación dejó de funcionar sin previo aviso, mientras otro, que mantenía su propio modelo y toleraba campos desconocidos, siguió andando.",
+      "consignas": [
+        "Explicá por qué el cambio rompe a unos consumidores y no a otros, y qué decisiones sobre el contrato habrían evitado el problema.",
+        "Relacioná SemVer con el tipo de cambio que se hizo y explicá qué información les da a los consumidores y a los pipelines automatizados.",
+        "Compará al cliente que copia los DTOs del otro servicio con el que mantiene su propio modelo y tolera campos desconocidos: qué acoplamiento crea cada uno y cómo se vincula con el límite de dominio y con los eventos."
+      ],
+      "criterios_minimos": [
+        "contratos explícitos y versionados que mantienen compatibilidad hacia atrás",
+        "cambio incompatible (campo obligatorio nuevo, validación más estricta): rompe a quien envía el payload viejo",
+        "evolución segura: cambios graduales con compatibilidad hacia atrás reducen la fricción entre equipos",
+        "SemVer: MAJOR para cambios incompatibles en la API; MINOR para funcionalidad compatible; PATCH para correcciones",
+        "SemVer permite entender el riesgo de actualizar y automatizar en pipelines",
+        "tolerant reader: el consumidor ignora campos desconocidos y no falla",
+        "copiar o importar DTOs del otro servicio crea dependencia: si cambia un campo, el cliente deja de funcionar sin aviso",
+        "el dominio define el «qué» y el cliente resuelve el «cómo»; contratos de eventos con esquemas y versionado compatible"
+      ],
+      "respuesta_modelo": "El cambio rompe a quienes envían el payload viejo porque es incompatible hacia atrás: agrega un campo obligatorio y endurece una validación. Las APIs y los eventos deben tener contratos explícitos y versionados que mantengan la compatibilidad hacia atrás, de modo que los cambios sean graduales y reduzcan la fricción entre equipos. También se diseña con el patrón tolerant reader: el consumidor ignora los campos que no conoce en lugar de fallar, lo que explica por qué el equipo con modelo propio siguió funcionando.\n\nSemVer ordena esto con tres números, MAJOR.MINOR.PATCH: un cambio incompatible como este implica subir MAJOR, mientras que agregar funcionalidad compatible sube MINOR y una corrección sin alterar el comportamiento sube PATCH. Así los consumidores, y los pipelines que automatizan actualizaciones, entienden el riesgo de adoptar una versión.\n\nCopiar o importar los DTOs del otro servicio parece rápido pero crea una dependencia: si el otro cambia un campo, el cliente deja de funcionar sin aviso, porque comparte el modelo en lugar del contrato. Mantener un modelo propio que se traduce desde el contrato respeta la idea de que el dominio define «qué» necesita y el cliente resuelve «cómo» se llama al otro servicio, y preserva los límites entre contextos. Lo mismo vale para los eventos: llevan esquemas explícitos y versionado compatible, para que productores y consumidores evolucionen por separado.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Qué es un microservicio: contratos explícitos y versionados",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 3"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Ventajas: evolución segura del contrato",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 10"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Gestión de errores: contratos tolerantes y versionados (tolerant reader)",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 14"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "EDA: contratos de eventos",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 28"
+        },
+        {
+          "unidad": "Unidad Temática N°5",
+          "tema": "Versionado semántico (SemVer)",
+          "documento": "Programación IV · Back End — Unidad Temática N°5: Continuous Integration / Continuous Delivery (Material de Estudio)",
+          "paginas": "p. 25"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Ejemplo: cambio de firma y respuesta 400",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 4"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Malas prácticas: no desacoplar contratos",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 5"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "titulo": "Un cliente satura la API mientras una instancia queda ociosa",
+      "tipo": "desarrollo",
+      "tema_principal": "Protección de la capacidad: rate limiting, balanceo de carga y load shedding",
+      "unidad_tema_principal": "Unidad Temática N°2 — Microservicios",
+      "temas_cruzados": [
+        "API Gateway y límites por cliente o tenant",
+        "Respuesta 429 y Retry-After",
+        "Estrategias de balanceo",
+        "Circuit breaker y bulkheads"
+      ],
+      "pregunta": "Una API pública tiene dos instancias del servicio de pedidos. Un cliente envía miles de peticiones por segundo y degrada la latencia de todos los demás; al mismo tiempo, una de las instancias está saturada y la otra casi ociosa. El equipo duda entre agregar un límite de peticiones, un balanceador de carga o un circuit breaker, y cree que son tres maneras de hacer lo mismo.",
+      "consignas": [
+        "Explicá qué problema distinto resuelven el rate limiting y el balanceo de carga, y por qué este sistema podría necesitar ambos.",
+        "Analizá qué decisiones implica definir un límite (cuánto, en qué período, qué hacer al excederlo) y cómo debería comportarse el cliente que recibe un rechazo por exceso.",
+        "Compará rate limiting, load shedding y circuit breaker respecto de qué observan y cuándo actúan, y cómo se complementan para proteger la latencia de las operaciones críticas."
+      ],
+      "criterios_minimos": [
+        "rate limit: restringir la cantidad de peticiones permitidas en un período; protege de clientes que saturan y de servicios internos que consumen en exceso",
+        "se define límite, ventana temporal y acción al excederse: rechazar con 429 o poner en cola",
+        "fixed window / sliding window: formas de contar peticiones en intervalos",
+        "límites por API key, cliente o tenant en el gateway; burst control y throttling",
+        "el cliente ante 429 respeta Retry-After y aplica backoff; no reintenta de inmediato",
+        "load balancer: reparte entre instancias; evita sobrecarga, ineficiencia (unas saturadas y otras ociosas) y punto único de falla; Round Robin, Least Connections, IP Hash",
+        "rate limiting controla la entrada; el circuit breaker reacciona al comportamiento de la dependencia; bulkhead aísla recursos",
+        "load shedding: rechazo temprano al saturarse, para proteger la latencia de lo crítico"
+      ],
+      "respuesta_modelo": "No son lo mismo. El rate limit restringe cuántas peticiones se aceptan en un período: protege al sistema de un cliente que lo satura o de servicios internos que consumen en exceso. El balanceador de carga, en cambio, reparte las peticiones entrantes entre las instancias disponibles: evita que una instancia esté saturada mientras otra está ociosa y que la caída de un servidor deje toda la aplicación inoperante. En el escenario hay dos problemas diferentes (un cliente abusivo y un reparto desigual), así que se necesitan ambos.\n\nDefinir un límite implica decidir cuántas peticiones se permiten, en qué ventana temporal (fixed window o sliding window cuentan en intervalos) y qué hacer al excederlo: rechazar con `429 Too Many Requests` o poner en cola. En el gateway se pueden aplicar por API key, cliente o tenant, con control de ráfagas. El cliente que recibe un 429 no debe reintentar de inmediato: respeta `Retry-After` y aplica backoff, para no empeorar la saturación. Para repartir, el balanceador puede usar Round Robin, Least Connections o IP Hash.\n\nEl rate limiting controla la entrada y actúa antes de que haya problema en la dependencia; el circuit breaker reacciona al comportamiento de la dependencia que ya está fallando o lenta y corta las llamadas hacia ella; los bulkheads aíslan recursos por dependencia; el load shedding rechaza trabajo de forma temprana cuando el sistema está saturado. Se complementan: juntos protegen la latencia de las operaciones críticas y evitan fallas en cascada.",
+      "fuentes": [
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Rate Limit",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 23"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Load Balancer: problemas y estrategias de balanceo",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 38"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Tolerancia a fallos: limitación de carga y load shedding; bulkheads",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 12"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "Circuit Breaker: diferencias con otros mecanismos",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 19"
+        },
+        {
+          "unidad": "Unidad Temática N°2",
+          "tema": "API Gateway: rate limiting y cuotas",
+          "documento": "Programación IV — Unidad Temática N°2: Microservicios (Material de Estudio)",
+          "paginas": "p. 21"
+        },
+        {
+          "unidad": "Anexo (la portada no declara número de anexo ni unidad)",
+          "tema": "Responsabilidades del cliente HTTP: 429 y Retry-After",
+          "documento": "Programación IV · Back End — Anexo: Clientes HTTP - Docker Distroless",
+          "paginas": "p. 3"
+        }
+      ]
+    }
+  ]
+}
