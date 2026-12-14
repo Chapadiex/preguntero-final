@@ -392,6 +392,15 @@
     }
     .diag-svg { display: block; width: 100%; height: auto; min-width: 520px; margin: 0 auto; }
     .diag-node rect { fill: var(--bg); stroke: var(--muted); stroke-width: 1.4; }
+    /* Color de caja según el tipo de nodo (misma paleta que el preguntero HTML) */
+    :root { --n-cli:#16304a; --n-prx:#4a3416; --n-svc:#173a26; --n-db:#35204a; --n-q:#44401a; --n-oth:#26303a; }
+    :root[data-theme="light"] { --n-cli:#e3f2fd; --n-prx:#fff3e0; --n-svc:#e8f5e9; --n-db:#f3e5f5; --n-q:#fffde7; --n-oth:#eceff1; }
+    .diag-node rect.t-cliente, .diag-node rect.t-frontend { fill: var(--n-cli); }
+    .diag-node rect.t-proxy, .diag-node rect.t-gateway { fill: var(--n-prx); }
+    .diag-node rect.t-servicio, .diag-node rect.t-contenedor, .diag-node rect.t-etapa, .diag-node rect.t-backend { fill: var(--n-svc); }
+    .diag-node rect.t-db, .diag-node rect.t-volumen, .diag-node rect.t-infraestructura { fill: var(--n-db); }
+    .diag-node rect.t-cola, .diag-node rect.t-red, .diag-node rect.t-decision { fill: var(--n-q); }
+    .diag-node rect.t-otro { fill: var(--n-oth); }
     .diag-node text { fill: var(--text); font-size: 12.5px; font-weight: 600; font-family: inherit; }
     .diag-node.oculto rect { stroke-dasharray: 6 4; stroke-width: 2; }
     .diag-node.oculto text { font-size: 22px; font-weight: 800; }
@@ -10969,7 +10978,9 @@
 
     for (const n of nodos) {
       const g = svgEl("g", { class: `diag-node${n.oculto ? " oculto" : ""}` });
-      g.appendChild(svgEl("rect", { x: n.cx - BW / 2, y: n.cy - n.bh / 2, width: BW, height: n.bh, rx: 9 }));
+      // Las cajas ocultas no muestran color: el color delataría la respuesta.
+      const tipoCls = n.oculto ? "" : "t-" + String(n.tipo || "otro").toLowerCase();
+      g.appendChild(svgEl("rect", { x: n.cx - BW / 2, y: n.cy - n.bh / 2, width: BW, height: n.bh, rx: 9, class: tipoCls }));
       const startY = n.cy - ((n.lines.length - 1) * 15) / 2;
       n.lines.forEach((line, i) => {
         const tx = svgEl("text", { x: n.cx, y: startY + i * 15, "text-anchor": "middle", "dominant-baseline": "central" });
